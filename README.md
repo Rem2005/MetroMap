@@ -1,6 +1,26 @@
 # 🚇 MetroMap — Smart Indoor Navigation for Pune Metro
 
-\<p align="center">   \<strong>Navigate Pune Metro with confidence.\</strong>   \<br />   A mobile-first indoor navigation platform designed to make complex metro interchanges simple, accessible, and understandable.   \<br />\<br />   \<a href="[https://metromap-241558552248.asia-south1.run.app](https://metromap-241558552248.asia-south1.run.app)">Live Application\</a> •   \<a href="[https://www.figma.com/slides/1kxzIsKRgQcbp5Nvq22IXE?node-id=](https://www.figma.com/slides/1kxzIsKRgQcbp5Nvq22IXE?node-id=)">Research & Design (Figma)\</a> •   \<a href="[https://github.com/Rem2005/MetroMap](https://github.com/Rem2005/MetroMap)">GitHub Repository\</a> \</p>
+<h3 align="center">Navigate Pune Metro with Confidence</h3>
+
+<p align="center">
+  A mobile-first indoor navigation platform designed to make complex metro interchanges simple, accessible, and understandable.
+</p>
+
+<p align="center">
+  <a href="https://metromap-241558552248.asia-south1.run.app">
+    <strong>🌐 Live Application</strong>
+  </a>
+  &nbsp; • &nbsp;
+  <a href="https://www.figma.com/slides/1kxzIsKRgQcbp5Nvq22IXE">
+    <strong>🎨 Research & Design</strong>
+  </a>
+  &nbsp; • &nbsp;
+  <a href="https://github.com/Rem2005/MetroMap">
+    <strong>💻 GitHub Repository</strong>
+  </a>
+</p>
+
+---
 
 ---
 
@@ -504,8 +524,10 @@ Special acknowledgement to the open-source ecosystem and the technologies poweri
 
 ---
 
-\<p align="center">
-&#x20; \<strong>MetroMap — Making Every Turn Easier.\</strong>
-&#x20; \<br />
-&#x20; Built to make navigating Pune Metro simpler for everyone.
-\</p>
+---
+
+<p align="center">
+  <strong>🚇 MetroMap — Making Every Turn Easier.</strong>
+  <br/>
+  Built to make navigating Pune Metro simpler for everyone.
+</p>
