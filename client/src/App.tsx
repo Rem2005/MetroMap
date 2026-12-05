@@ -45,6 +45,7 @@ function App() {
     if (saved) {
       setRoute(saved);
       setSource('saved');
+      if (saved.detectedLevel) setSelectedLevel(saved.detectedLevel);
     }
     return () => {
       window.removeEventListener('online', update);
@@ -121,6 +122,13 @@ function App() {
     const next = Math.min(activeStep + 1, totalSteps - 1);
     setActiveStep(next);
     const step = mapSteps[Math.min(next, mapSteps.length - 1)];
+    if (step) setSelectedLevel(step.level);
+  };
+
+  const selectStep = (index: number) => {
+    const clamped = Math.max(0, Math.min(index, totalSteps - 1));
+    setActiveStep(clamped);
+    const step = mapSteps[Math.min(clamped, mapSteps.length - 1)];
     if (step) setSelectedLevel(step.level);
   };
 
@@ -289,10 +297,20 @@ function App() {
               station={station}
               routeId={route.routeId}
               step={currentMapStep}
+              mapSteps={mapSteps}
               activeStep={activeStep}
               totalSteps={totalSteps}
               level={selectedLevel}
+              liftFirst={liftFirst}
+              hasRoute={true}
+              initialViewMode="2d"
               onLevelChange={setSelectedLevel}
+              onStepSelect={selectStep}
+              onSelectLandmark={(id) => {
+                const lm = stationData.landmarks.find((item) => item.id === id);
+                if (lm) setPickFloor(lm.level);
+                pickLocation(id);
+              }}
               onNext={nextStep}
             />
 
@@ -312,16 +330,24 @@ function App() {
               )}
               <ol className="mt-4 space-y-3">
                 {route.steps.map((step, index) => (
-                  <li key={index} className="flex gap-3 text-base leading-snug" aria-current={index === activeStep ? 'step' : undefined}>
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
-                        index === activeStep ? 'bg-route' : 'bg-brand-light'
+                  <li key={index} aria-current={index === activeStep ? 'step' : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => selectStep(index)}
+                      className={`flex w-full gap-3 rounded-xl p-1.5 text-left text-base leading-snug transition-colors hover:bg-surface focus:outline-none focus:ring-2 focus:ring-brand ${
+                        index === activeStep ? 'bg-route/10 font-medium' : ''
                       }`}
                     >
-                      {index + 1}
-                    </span>
-                    <span>{step}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
+                          index === activeStep ? 'bg-route' : 'bg-brand-light'
+                        }`}
+                      >
+                        {index + 1}
+                      </span>
+                      <span>{step}</span>
+                    </button>
                   </li>
                 ))}
               </ol>

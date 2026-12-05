@@ -46,6 +46,26 @@ export interface Strings {
   cameraError: string;
   compressError: string;
   voiceUnsupported: string;
+  mainPageTab: string;
+  map3dTab: string;
+  view3d: string;
+  view2d: string;
+  allLevels: string;
+  thisFloor: string;
+  resetView: string;
+  filterAll: string;
+  filterPlatforms: string;
+  filterStairs: string;
+  filterLifts: string;
+  filterTickets: string;
+  filterDoors: string;
+  interactHint: string;
+  setMyLocation: string;
+  goToFloor: string;
+  expand3d: string;
+  collapse3d: string;
+  floorLabel: string;
+  showTags: string;
 }
 
 const en: Strings = {
@@ -94,6 +114,26 @@ const en: Strings = {
   cameraError: 'Could not read that photo. Try another one.',
   compressError: 'Could not shrink that photo. Try another one.',
   voiceUnsupported: 'Voice input is not supported in this browser',
+  mainPageTab: 'Wayfinding & 2D Map',
+  map3dTab: '3D Station Map',
+  view3d: '3D Isometric',
+  view2d: '2D Floor',
+  allLevels: 'Nearby Floors',
+  thisFloor: 'This Floor',
+  resetView: 'Reset',
+  filterAll: 'All',
+  filterPlatforms: 'Platforms',
+  filterStairs: 'Stairs',
+  filterLifts: 'Lifts',
+  filterTickets: 'Tickets',
+  filterDoors: 'Doors',
+  interactHint: 'Drag to rotate • Scroll/pinch to zoom • Tap items inside',
+  setMyLocation: 'Set as My Location',
+  goToFloor: 'Go to {level}',
+  expand3d: 'Expand 3D View',
+  collapse3d: 'Close Fullscreen',
+  floorLabel: 'Floor {level}',
+  showTags: 'Show Tags',
 };
 
 const mr: Strings = {
@@ -142,6 +182,26 @@ const mr: Strings = {
   cameraError: 'हा फोटो वाचता आला नाही. दुसरा प्रयत्न करा.',
   compressError: 'हा फोटो लहान करता आला नाही. दुसरा प्रयत्न करा.',
   voiceUnsupported: 'या ब्राउझरमध्ये वॉइस इनपुट समर्थित नाही',
+  mainPageTab: 'मार्गदर्शन व 2D नकाशा',
+  map3dTab: '3D स्टेशन नकाशा',
+  view3d: '3D आयसोमेट्रिक',
+  view2d: '2D नकाशा',
+  allLevels: 'जवळचे मजले',
+  thisFloor: 'हा मजला',
+  resetView: 'रीसेट',
+  filterAll: 'सर्व',
+  filterPlatforms: 'प्लॅटफॉर्म',
+  filterStairs: 'पायऱ्या',
+  filterLifts: 'लिफ्ट',
+  filterTickets: 'तिकीट',
+  filterDoors: 'दरवाजे',
+  interactHint: 'फिरवण्यासाठी ड्रॅग करा • झूम करा • आतील भागावर टॅप करा',
+  setMyLocation: 'मी येथे आहे',
+  goToFloor: '{level} वर जा',
+  expand3d: 'मोठा 3D नकाशा',
+  collapse3d: 'पूर्ण स्क्रीन बंद करा',
+  floorLabel: 'मजला {level}',
+  showTags: 'टॅग दाखवा',
 };
 
 const hi: Strings = {
@@ -190,6 +250,26 @@ const hi: Strings = {
   cameraError: 'यह फ़ोटो पढ़ी नहीं जा सकी। दूसरी आज़माएँ।',
   compressError: 'इस फ़ोटो का आकार छोटा नहीं किया जा सका। दूसरी आज़माएँ।',
   voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है',
+  mainPageTab: 'मार्गदर्शन व 2D नक्शा',
+  map3dTab: '3D स्टेशन नक्शा',
+  view3d: '3D आइसोमेट्रिक',
+  view2d: '2D नक्शा',
+  allLevels: 'आसपास की मंज़िलें',
+  thisFloor: 'यह मंज़िल',
+  resetView: 'रीसेट',
+  filterAll: 'सभी',
+  filterPlatforms: 'प्लेटफ़ॉर्म',
+  filterStairs: 'सीढ़ियाँ',
+  filterLifts: 'लिफ़्ट',
+  filterTickets: 'टिकट',
+  filterDoors: 'दरवाज़े',
+  interactHint: 'घुमाने के लिए खींचें • ज़ूम करें • अंदर किसी हिस्से पर टैप करें',
+  setMyLocation: 'मैं यहाँ हूँ',
+  goToFloor: '{level} पर जाएँ',
+  expand3d: 'बड़ा 3D दृश्य',
+  collapse3d: 'फ़ुलस्क्रीन बंद करें',
+  floorLabel: 'मंज़िल {level}',
+  showTags: 'टैग दिखाएँ',
 };
 
 const dictionaries: Record<Language, Strings> = { en, mr, hi };
