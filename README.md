@@ -1,4 +1,4 @@
-<img width="632" height="901" alt="image" src="https://github.com/user-attachments/assets/70de9574-40ea-4799-81a8-05fde5c83513" /># 🚇 MetroMap — Smart Indoor Navigation for Pune Metro
+# 🚇 MetroMap — Smart Indoor Navigation for Pune Metro
 
 <h3 align="center">Navigate Pune Metro with Confidence</h3>
 
