@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   destinationList,
   labelFor,
@@ -19,40 +19,32 @@ import {
 export type RouteSource = 'ai' | 'offline' | 'saved';
 
 export function useNavigation() {
+  const [initialSaved] = useState(() => loadSavedRouteState());
   const [station, setStation] = useState<string>(stationList[0].id);
-  const [destination, setDestination] = useState<string>(destinationList[0].id);
-  const [liftFirst, setLiftFirst] = useState(false);
-  const [language, setLanguage] = useState<Language>('en');
-  const [landmarkId, setLandmarkId] = useState(quickPickOptions[0].id);
-  const [pickFloor, setPickFloor] = useState('G');
-  const [route, setRoute] = useState<NavigationResponse | null>(null);
-  const [routeDestination, setRouteDestination] = useState<string>(destinationList[0].id);
+  const [destination, setDestination] = useState<string>(
+    initialSaved?.destination ?? destinationList[0].id,
+  );
+  const [liftFirst, setLiftFirst] = useState(initialSaved?.liftFirst ?? false);
+  const [language, setLanguage] = useState<Language>(initialSaved?.language ?? 'en');
+  const [landmarkId, setLandmarkId] = useState(initialSaved?.landmarkId ?? quickPickOptions[0].id);
+  const [pickFloor, setPickFloor] = useState<string>(initialSaved?.route.detectedLevel ?? 'G');
+  const [route, setRoute] = useState<NavigationResponse | null>(initialSaved?.route ?? null);
+  const [routeDestination, setRouteDestination] = useState<string>(
+    initialSaved?.destination ?? destinationList[0].id,
+  );
   const [mapSteps, setMapSteps] = useState<MapStep[]>(() =>
-    mapStepsFor(quickPickOptions[0].id, destinationList[0].id, false),
+    initialSaved
+      ? (initialSaved.route.mapSteps ??
+        mapStepsFor(initialSaved.landmarkId, initialSaved.destination, initialSaved.liftFirst))
+      : mapStepsFor(quickPickOptions[0].id, destinationList[0].id, false),
   );
   const [activeStep, setActiveStep] = useState(0);
-  const [selectedLevel, setSelectedLevel] = useState('G');
-  const [source, setSource] = useState<RouteSource>('offline');
+  const [selectedLevel, setSelectedLevel] = useState<string>(
+    initialSaved?.route.detectedLevel ?? 'G',
+  );
+  const [source, setSource] = useState<RouteSource>(initialSaved ? 'saved' : 'offline');
   const [busy, setBusy] = useState(false);
   const requestId = useRef(0);
-
-  useEffect(() => {
-    const saved = loadSavedRouteState();
-    if (!saved) return;
-    setDestination(saved.destination);
-    setRouteDestination(saved.destination);
-    setLandmarkId(saved.landmarkId);
-    setLiftFirst(saved.liftFirst);
-    setLanguage(saved.language);
-    setRoute(saved.route);
-    setSource('saved');
-    const savedSteps = saved.route.mapSteps ?? mapStepsFor(saved.landmarkId, saved.destination, saved.liftFirst);
-    setMapSteps(savedSteps);
-    setActiveStep(0);
-    const level = saved.route.detectedLevel || savedSteps[0]?.level || 'G';
-    setPickFloor(level);
-    setSelectedLevel(level);
-  }, []);
 
   const applyRoute = (
     result: NavigationResponse,
@@ -161,7 +153,9 @@ export function useNavigation() {
   };
 
   const totalSteps = Math.max(route?.steps.length ?? 0, mapSteps.length, 1);
-  const currentMapStep = mapSteps.length ? mapSteps[Math.min(activeStep, mapSteps.length - 1)] : null;
+  const currentMapStep = mapSteps.length
+    ? mapSteps[Math.min(activeStep, mapSteps.length - 1)]
+    : null;
   const currentText = route?.steps[Math.min(activeStep, route.steps.length - 1)] ?? '';
 
   const selectStep = (index: number) => {

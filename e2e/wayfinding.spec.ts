@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('MetroMap Production E2E Verification', () => {
-  test('initial load, destination selection, non-ground route generation, and floor transitions', async ({ page }) => {
+  test('initial load, destination selection, non-ground route generation, and floor transitions', async ({
+    page,
+  }) => {
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'MetroMap' })).toBeVisible();
@@ -38,7 +40,10 @@ test.describe('MetroMap Production E2E Verification', () => {
     await expect(page.getByText(/Floor map — B2/)).toBeVisible();
   });
 
-  test('offline navigation, network recovery, page refresh persistence, and service worker registration', async ({ page, context }) => {
+  test('offline navigation, network recovery, page refresh persistence, and service worker registration', async ({
+    page,
+    context,
+  }) => {
     await page.goto('/');
 
     // Wait for service worker installation & activation
@@ -69,7 +74,10 @@ test.describe('MetroMap Production E2E Verification', () => {
     await expect(page.getByRole('heading', { name: 'Route to Vanaz' })).toBeVisible();
     await expect(page.getByText('Saved route')).toBeVisible();
     await expect(page.getByLabel('Where to go')).toHaveValue('vanaz');
-    await expect(page.getByRole('switch', { name: 'Lift-First Mode' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('switch', { name: 'Lift-First Mode' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await expect(page.getByText(/Floor map — B2/)).toBeVisible();
 
     // Recover network and verify AI/API route request path resumes
@@ -98,11 +106,43 @@ test.describe('MetroMap Production E2E Verification', () => {
     await expect(page.getByText(/Floor map — L1/)).toBeVisible();
   });
 
-  test('recovers gracefully from corrupted localStorage state without crashing', async ({ page }) => {
+  test('recovers gracefully from corrupted localStorage state without crashing', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       localStorage.setItem('metromap_active_route', '{broken-json');
     });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'MetroMap' })).toBeVisible();
+  });
+
+  test('3D isometric view, filters, and Escape-key modal closing work cleanly', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    // Open CameraModal and close with Escape
+    await page.getByRole('button', { name: 'Snap Signboard' }).click();
+    await expect(page.getByRole('dialog', { name: 'Snap a signboard' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Snap a signboard' })).toBeHidden();
+
+    // Generate route and switch to 3D Isometric view
+    await page.getByRole('button', { name: 'Show Way!' }).click();
+    await expect(page.getByRole('heading', { name: 'Route to Swargate' })).toBeVisible();
+
+    await page.getByRole('button', { name: '3D Isometric' }).click();
+    await expect(page.getByRole('heading', { name: /3D Isometric —/ })).toBeVisible();
+
+    // Toggle filter chips and floor isolation
+    await page.getByRole('button', { name: 'Lifts' }).click();
+    await page.getByRole('button', { name: 'This Floor' }).click();
+    await expect(page.getByRole('button', { name: 'Nearby Floors' })).toBeVisible();
+
+    // Expand fullscreen 3D modal and close with Escape
+    await page.getByRole('button', { name: 'Expand 3D View' }).click();
+    await expect(page.getByRole('dialog', { name: '3D Isometric' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: '3D Isometric' })).toBeHidden();
   });
 });

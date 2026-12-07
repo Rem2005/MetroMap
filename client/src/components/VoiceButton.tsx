@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Language } from '../utils/offline';
 import { strings } from '../utils/i18n';
 
@@ -11,6 +11,7 @@ interface Recognition {
   interimResults: boolean;
   start: () => void;
   stop: () => void;
+  abort?: () => void;
   onresult: ((event: RecognitionEvent) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
@@ -31,24 +32,86 @@ interface Props {
 
 export default function VoiceButton({ language, text, disabled, onTranscript }: Props) {
   const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<Recognition | null>(null);
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const mountedRef = useRef(true);
   const s = strings(language);
   const browser = window as SpeechWindow;
   const RecognitionClass = browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
 
+  const stopRecognition = () => {
+    const active = recognitionRef.current;
+    if (!active) return;
+    active.onresult = null;
+    active.onerror = null;
+    active.onend = null;
+    try {
+      if (active.abort) {
+        active.abort();
+      } else {
+        active.stop();
+      }
+    } catch {
+      // Ignore already-stopped recognition errors
+    }
+    recognitionRef.current = null;
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    const updateVoices = () => {
+      if (synth) {
+        voicesRef.current = synth.getVoices();
+      }
+    };
+    updateVoices();
+    synth?.addEventListener?.('voiceschanged', updateVoices);
+
+    return () => {
+      mountedRef.current = false;
+      stopRecognition();
+      synth?.removeEventListener?.('voiceschanged', updateVoices);
+      synth?.cancel();
+    };
+  }, []);
+
   const listen = () => {
     if (!RecognitionClass) return;
+    if (listening && recognitionRef.current) {
+      stopRecognition();
+      setListening(false);
+      return;
+    }
+
+    stopRecognition();
     const recognition = new RecognitionClass();
     recognition.lang = speechLanguages[language];
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.onresult = (event) => {
       const transcript = event.results[0]?.[0]?.transcript;
-      if (transcript) onTranscript(transcript);
+      if (transcript && mountedRef.current) {
+        onTranscript(transcript);
+      }
     };
-    recognition.onerror = () => setListening(false);
-    recognition.onend = () => setListening(false);
-    recognition.start();
-    setListening(true);
+    recognition.onerror = () => {
+      if (mountedRef.current) setListening(false);
+      recognitionRef.current = null;
+    };
+    recognition.onend = () => {
+      if (mountedRef.current) setListening(false);
+      recognitionRef.current = null;
+    };
+
+    try {
+      recognitionRef.current = recognition;
+      recognition.start();
+      setListening(true);
+    } catch {
+      stopRecognition();
+      setListening(false);
+    }
   };
 
   const speak = () => {
@@ -56,8 +119,12 @@ export default function VoiceButton({ language, text, disabled, onTranscript }: 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = speechLanguages[language];
-    const voice = window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase() === utterance.lang.toLowerCase())
-      ?? window.speechSynthesis.getVoices().find((item) => item.lang.toLowerCase().startsWith(language));
+    const voices = voicesRef.current.length
+      ? voicesRef.current
+      : window.speechSynthesis.getVoices();
+    const voice =
+      voices.find((item) => item.lang.toLowerCase() === utterance.lang.toLowerCase()) ??
+      voices.find((item) => item.lang.toLowerCase().startsWith(language));
     if (voice) utterance.voice = voice;
     window.speechSynthesis.speak(utterance);
   };

@@ -58,12 +58,30 @@ export default function IsometricStation3D({
   const [isolateFloor, setIsolateFloor] = useState(false);
   const [showTags, setShowTags] = useState(false);
   const [filter, setFilter] = useState<FilterGroup>('all');
-  const [selectedFeatureId, setSelectedFeatureId] = useState<string | null>(null);
-  const [hoveredFeatureId, setHoveredFeatureId] = useState<string | null>(null);
+  const [selectedFeatureState, setSelectedFeatureState] = useState<{
+    station: string;
+    id: string | null;
+  }>({
+    station,
+    id: null,
+  });
+  const [hoveredFeatureState, setHoveredFeatureState] = useState<{
+    station: string;
+    id: string | null;
+  }>({
+    station,
+    id: null,
+  });
   const [expanded, setExpanded] = useState(false);
+  const selectedFeatureId =
+    selectedFeatureState.station === station ? selectedFeatureState.id : null;
+  const hoveredFeatureId = hoveredFeatureState.station === station ? hoveredFeatureState.id : null;
+  const setSelectedFeatureId = (id: string | null) => setSelectedFeatureState({ station, id });
+  const setHoveredFeatureId = (id: string | null) => setHoveredFeatureState({ station, id });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const expandedDialogRef = useRef<HTMLDivElement>(null);
   const closeExpandedBtnRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -76,7 +94,7 @@ export default function IsometricStation3D({
 
   const rafIdRef = useRef<number | null>(null);
   const inViewportRef = useRef(true);
-  const startTimeRef = useRef<number>(performance.now());
+  const startTimeRef = useRef<number | null>(null);
   const scheduleRenderRef = useRef<() => void>(() => {});
 
   const dragRef = useRef<DragState>({
@@ -95,26 +113,7 @@ export default function IsometricStation3D({
     [scene.floors, level, isolateFloor],
   );
 
-  const renderParamsRef = useRef<RenderSceneParams>({
-    scene,
-    station,
-    level,
-    isolateFloor,
-    showTags,
-    filter,
-    selectedFeatureId,
-    hoveredFeatureId,
-    step,
-    mapSteps,
-    activeStep,
-    liftFirst,
-    hasRoute,
-    language,
-    youAreHereLabel: s.youAreHere,
-    orderedFloors,
-  });
-
-  renderParamsRef.current = {
+  const latestParams: RenderSceneParams = {
     scene,
     station,
     level,
@@ -133,15 +132,11 @@ export default function IsometricStation3D({
     orderedFloors,
   };
 
+  const renderParamsRef = useRef<RenderSceneParams>(latestParams);
+
   const triggerRender = useCallback(() => {
     scheduleRenderRef.current();
   }, []);
-
-  // Clear feature selection when switching station
-  useEffect(() => {
-    setSelectedFeatureId(null);
-    setHoveredFeatureId(null);
-  }, [station]);
 
   // Preload exact V2 2D SVG floor maps and invalidate render as each finishes loading
   useEffect(() => {
@@ -160,7 +155,7 @@ export default function IsometricStation3D({
   useEffect(() => {
     const floor = scene.floors.find((f) => f.level === level) ?? scene.floors[0];
     if (!floor) return;
-    const baseZoom = isolateFloor ? 1.18 : (scene.floors.length > 1 ? 1.02 : 1.12);
+    const baseZoom = isolateFloor ? 1.18 : scene.floors.length > 1 ? 1.02 : 1.12;
     const scaleEstimate = (Math.min(sizeRef.current.w, sizeRef.current.h) / 28) * baseZoom;
     targetCamRef.current.panY = floor.y * Math.cos(targetCamRef.current.pitch) * scaleEstimate;
     if (isolateFloor) {
@@ -169,25 +164,49 @@ export default function IsometricStation3D({
     triggerRender();
   }, [level, isolateFloor, scene, triggerRender]);
 
-  // Re-render on scene state changes without restarting the RAF clock
+  // Sync latest scene parameters and re-render without restarting the RAF clock
   useEffect(() => {
+    renderParamsRef.current = {
+      scene,
+      station,
+      level,
+      isolateFloor,
+      showTags,
+      filter,
+      selectedFeatureId,
+      hoveredFeatureId,
+      step,
+      mapSteps,
+      activeStep,
+      liftFirst,
+      hasRoute,
+      language,
+      youAreHereLabel: s.youAreHere,
+      orderedFloors,
+    };
     triggerRender();
   }, [
+    scene,
+    station,
+    level,
+    isolateFloor,
     showTags,
     filter,
     selectedFeatureId,
     hoveredFeatureId,
+    step,
     mapSteps,
     activeStep,
     liftFirst,
     hasRoute,
-    step,
     language,
+    s.youAreHere,
+    orderedFloors,
     expanded,
     triggerRender,
   ]);
 
-  // Fullscreen Escape handling and focus restoration
+  // Fullscreen Escape handling, Tab focus trap, and focus restoration
   useEffect(() => {
     if (!expanded) return;
     previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -197,6 +216,22 @@ export default function IsometricStation3D({
       if (e.key === 'Escape') {
         e.preventDefault();
         setExpanded(false);
+        return;
+      }
+      if (e.key === 'Tab' && expandedDialogRef.current) {
+        const focusables = expandedDialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -208,7 +243,7 @@ export default function IsometricStation3D({
 
   const resetCamera = () => {
     const floor = scene.floors.find((f) => f.level === level) ?? scene.floors[0];
-    const baseZoom = isolateFloor ? 1.18 : (scene.floors.length > 1 ? 1.02 : 1.12);
+    const baseZoom = isolateFloor ? 1.18 : scene.floors.length > 1 ? 1.02 : 1.12;
     const scaleEstimate = (Math.min(sizeRef.current.w, sizeRef.current.h) / 28) * baseZoom;
     const centerYWorld = floor ? floor.y : 0;
     targetCamRef.current = {
@@ -291,6 +326,9 @@ export default function IsometricStation3D({
 
       const { w, h } = sizeRef.current;
       const dpr = canvas.width / w;
+      if (startTimeRef.current === null) {
+        startTimeRef.current = now;
+      }
       const timeSec = (now - startTimeRef.current) / 1000;
       const params = renderParamsRef.current;
 
@@ -607,7 +645,10 @@ export default function IsometricStation3D({
         {currentFloorDef && (
           <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col gap-1">
             <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-xs font-bold text-ink shadow-sm backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: currentFloorDef.accent }} />
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: currentFloorDef.accent }}
+              />
               {currentFloorDef.title[language]}
             </span>
           </div>
@@ -694,7 +735,9 @@ export default function IsometricStation3D({
                   {s.floorLabel.replace('{level}', selectedFeature.level)}
                 </span>
               </div>
-              <h3 className="mt-1.5 text-sm font-extrabold text-ink">{selectedFeature.name[language]}</h3>
+              <h3 className="mt-1.5 text-sm font-extrabold text-ink">
+                {selectedFeature.name[language]}
+              </h3>
             </div>
             <button
               type="button"
@@ -706,7 +749,9 @@ export default function IsometricStation3D({
             </button>
           </div>
 
-          <p className="mt-1 text-xs leading-relaxed text-slate-700">{selectedFeature.description[language]}</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-700">
+            {selectedFeature.description[language]}
+          </p>
 
           {(selectedFeature.landmarkId || selectedFeature.connectsToLevel) && (
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -738,13 +783,16 @@ export default function IsometricStation3D({
   if (expanded) {
     return (
       <div
+        ref={expandedDialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={s.view3d}
         className="fixed inset-0 z-50 flex flex-col bg-card p-4"
       >
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-brand">{s.view3d} — {level}</h2>
+          <h2 className="text-lg font-bold text-brand">
+            {s.view3d} — {level}
+          </h2>
           <button
             ref={closeExpandedBtnRef}
             type="button"

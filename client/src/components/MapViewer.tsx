@@ -40,32 +40,35 @@ export default function MapViewer({
   onNext,
 }: Props) {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>(initialViewMode);
-  const [svg, setSvg] = useState('');
+  const [svgEntry, setSvgEntry] = useState<{ url: string; markup: string }>({
+    url: '',
+    markup: '',
+  });
   const [viewBox, setViewBox] = useState({ width: 4, height: 3 });
   const [zoom, setZoom] = useState(1);
   const mapRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const s = strings(language);
   const url = `/maps/${station}-${level.toLowerCase()}.svg`;
-
-  useEffect(() => {
-    setViewMode(initialViewMode);
-  }, [initialViewMode]);
+  const svg = svgEntry.url === url ? svgEntry.markup : '';
 
   useEffect(() => {
     if (viewMode !== '2d') return;
     let mounted = true;
-    setSvg('');
     fetch(url)
       .then((response) => response.text())
       .then((text) => {
         if (!mounted) return;
         const match = text.match(/viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)\s*"/);
         if (match) setViewBox({ width: Number(match[1]), height: Number(match[2]) });
-        setSvg(text);
+        setSvgEntry({ url, markup: text });
       })
-      .catch(() => { if (mounted) setSvg(''); });
-    return () => { mounted = false; };
+      .catch(() => {
+        if (mounted) setSvgEntry({ url, markup: '' });
+      });
+    return () => {
+      mounted = false;
+    };
   }, [url, viewMode]);
 
   // Step 1 is drawn from the user's pin; later floors use the preset route path.
@@ -83,7 +86,10 @@ export default function MapViewer({
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('id', 'path-start');
         path.setAttribute('class', 'active');
-        path.setAttribute('d', step.pathPoints.map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' '));
+        path.setAttribute(
+          'd',
+          step.pathPoints.map(([x, y], i) => `${i ? 'L' : 'M'} ${x} ${y}`).join(' '),
+        );
         const anchor = svgRoot.querySelector('defs')?.nextSibling ?? svgRoot.firstChild;
         if (anchor) svgRoot.insertBefore(path, anchor);
         else svgRoot.appendChild(path);
@@ -101,12 +107,17 @@ export default function MapViewer({
     if (viewMode !== '2d') return;
     const scroller = scrollerRef.current;
     if (!scroller || zoom === 1 || !showPin || !step) return;
-    scroller.scrollLeft = (step.pin[0] / viewBox.width) * scroller.scrollWidth - scroller.clientWidth / 2;
-    scroller.scrollTop = (step.pin[1] / viewBox.height) * scroller.scrollHeight - scroller.clientHeight / 2;
+    scroller.scrollLeft =
+      (step.pin[0] / viewBox.width) * scroller.scrollWidth - scroller.clientWidth / 2;
+    scroller.scrollTop =
+      (step.pin[1] / viewBox.height) * scroller.scrollHeight - scroller.clientHeight / 2;
   }, [zoom, showPin, step, viewBox, viewMode]);
 
   return (
-    <section aria-label={s.floorMap} className="rounded-2xl border border-edge bg-card p-5 shadow-sm">
+    <section
+      aria-label={s.floorMap}
+      className="rounded-2xl border border-edge bg-card p-5 shadow-sm"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold text-brand">
@@ -114,12 +125,18 @@ export default function MapViewer({
           </h2>
           {hasRoute && (
             <span className="text-xs font-semibold text-slate-500">
-              {s.stepCounter.replace('{n}', String(Math.min(activeStep + 1, totalSteps))).replace('{total}', String(totalSteps))}
+              {s.stepCounter
+                .replace('{n}', String(Math.min(activeStep + 1, totalSteps)))
+                .replace('{total}', String(totalSteps))}
             </span>
           )}
         </div>
 
-        <div role="group" aria-label="Map view mode" className="inline-flex rounded-xl border border-edge bg-surface p-0.5">
+        <div
+          role="group"
+          aria-label="Map view mode"
+          className="inline-flex rounded-xl border border-edge bg-surface p-0.5"
+        >
           <button
             type="button"
             onClick={() => setViewMode('2d')}
@@ -162,7 +179,10 @@ export default function MapViewer({
 
       {viewMode === '3d' ? (
         <div className="mt-3">
-          <ErrorBoundary fallbackTitle="3D Map unavailable" fallbackMessage="Switch back to 2D Floor view to continue navigating.">
+          <ErrorBoundary
+            fallbackTitle="3D Map unavailable"
+            fallbackMessage="Switch back to 2D Floor view to continue navigating."
+          >
             <IsometricStation3D
               language={language}
               station={station}
@@ -181,16 +201,42 @@ export default function MapViewer({
       ) : (
         <>
           <div className="mt-2 flex items-center gap-2">
-            <button type="button" onClick={() => setZoom((z) => Math.max(1, z - 0.5))} disabled={zoom <= 1}
-              aria-label="Zoom out" className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40">−</button>
-            <span className="min-w-12 text-center text-xs font-bold text-slate-500">{Math.round(zoom * 100)}%</span>
-            <button type="button" onClick={() => setZoom((z) => Math.min(3, z + 0.5))} disabled={zoom >= 3}
-              aria-label="Zoom in" className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40">+</button>
-            <button type="button" onClick={() => setZoom(1)} disabled={zoom === 1}
-              className="rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-ink disabled:opacity-40">Reset</button>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.max(1, z - 0.5))}
+              disabled={zoom <= 1}
+              aria-label="Zoom out"
+              className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40"
+            >
+              −
+            </button>
+            <span className="min-w-12 text-center text-xs font-bold text-slate-500">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(3, z + 0.5))}
+              disabled={zoom >= 3}
+              aria-label="Zoom in"
+              className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(1)}
+              disabled={zoom === 1}
+              className="rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-ink disabled:opacity-40"
+            >
+              Reset
+            </button>
           </div>
 
-          <div ref={scrollerRef} className="relative mt-3 w-full overflow-auto rounded-xl border border-edge bg-surface" style={{ aspectRatio: aspect }}>
+          <div
+            ref={scrollerRef}
+            className="relative mt-3 w-full overflow-auto rounded-xl border border-edge bg-surface"
+            style={{ aspectRatio: aspect }}
+          >
             <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: aspect }}>
               <div
                 ref={mapRef}
@@ -200,7 +246,10 @@ export default function MapViewer({
               {showPin && step && (
                 <div
                   className="absolute -translate-x-1/2 -translate-y-full"
-                  style={{ left: `${(step.pin[0] / viewBox.width) * 100}%`, top: `${(step.pin[1] / viewBox.height) * 100}%` }}
+                  style={{
+                    left: `${(step.pin[0] / viewBox.width) * 100}%`,
+                    top: `${(step.pin[1] / viewBox.height) * 100}%`,
+                  }}
                 >
                   <div className="flex flex-col items-center">
                     <span className="whitespace-nowrap rounded-full bg-route px-2 py-0.5 text-xs font-extrabold text-white shadow-lg">
@@ -217,7 +266,11 @@ export default function MapViewer({
             <summary className="cursor-pointer text-sm font-bold text-brand focus:outline-none focus:ring-2 focus:ring-brand">
               {s.legendLabel}
             </summary>
-            <img src="/index-legend.svg" alt={s.legendLabel} className="mt-3 w-full rounded-lg border border-edge bg-white" />
+            <img
+              src="/index-legend.svg"
+              alt={s.legendLabel}
+              className="mt-3 w-full rounded-lg border border-edge bg-white"
+            />
           </details>
         </>
       )}
