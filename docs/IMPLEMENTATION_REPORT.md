@@ -1,9 +1,9 @@
-# MetroMap — P0 & P1 Implementation Report
+# MetroMap — P0, P1, P1.5 & P2 Implementation Report
 
 **Implementation Date:** 2026-12-08  
 **Baseline Commit:** `a8b3452`  
-**Final Code Commit:** `3298e31`  
-**Scope Executed:** Approved **P0 (Milestones 1–4)** and **P1 (Production Hardening)**. **P2** and **P3** were intentionally not started.
+**Final Code Commit:** `fe8852b`  
+**Scope Executed:** Approved **P0 (Milestones 1–4)**, **P1 (Production Hardening)**, **P1.5 (Production Verification)**, and **P2 (Engineering Quality)**. **P3** remains untouched.
 
 ---
 
@@ -16,97 +16,60 @@
 | **P0 Milestone 3** | `d2ae30f` | Added `validateNavigatePayload()` with Zod enum/length checks (`query <= 300`, valid destinations/landmarks), base64 image decoding & magic-byte MIME sniffing (JPEG/PNG/WebP `<= 1.5 MB`), bounded `LRUCache({ max: 500, ttl: 3_600_000 })` replacing `node-cache`, and `server/app.ts` extraction. |
 | **P0 Milestone 4** | `927d1be` | Added Supertest API integration suite, SVG-to-graph `viewBox` cross-check test, React Testing Library `App` integration suite, root `typecheck` & `test` scripts, and `.github/workflows/ci.yml`. |
 | **P1 Hardening** | `3298e31` | Moved `vite-plugin-pwa` to `devDependencies`; removed duplicate `includeAssets` precaching and unused `stationsAssetUrl` / `client/src/data/stations.json` / unused i18n keys; added Vite `/api` proxy and aligned PWA theme to `#F8FAFC`; hardened `Dockerfile` (`USER node`, `CMD ["node", "server/dist/index.js"]`); added `SIGTERM`/`SIGINT` graceful shutdown, `/api/*` 404 handler, `sw.js`/`index.html` `no-cache` + `/assets` `immutable` headers, `pino` structured logging with `x-request-id` & base64 redaction, `useNavigation`/`useOnlineStatus` hooks, v2 `localStorage` full-state persistence, and React `ErrorBoundary`. |
+| **P1.5 Verification** | `551f661` | Independently verified production server (`node server/dist/index.js`), station SVG geometry, production dependency tree (`0` vulns), added `playwright.config.ts` + `e2e/wayfinding.spec.ts` + `ErrorBoundary.test.tsx`, and documented findings in `docs/PRODUCTION_VERIFICATION.md`. |
+| **P2 (3D Refactor)** | `154e053` | Split 1,741-LOC `IsometricStation3D.tsx` into `client/src/features/station3d/` (`types.ts`, `projection.ts`, `hitTest.ts`, `renderer.ts`, `IsometricStation3D.tsx`), preserving the re-export at `client/src/components/IsometricStation3D.tsx`. Added demand-driven invalidation (`hasConvergedCamera`, `hasActiveSceneAnimation`), `IntersectionObserver`, `visibilitychange` pausing, `prefers-reduced-motion` support, and 3 unit tests in `client/tests/station3d.test.ts`. |
+| **P2 (Lint & Format)** | `ff215b8` | Added ESLint v9 flat config (`eslint.config.mjs` with `typescript-eslint`, `react-hooks`, `react-refresh`), Prettier (`.prettierrc`, `.prettierignore`), `lint`/`format`/`format:check` scripts, and CI `npm run lint` gate. |
+| **P2 (A11y & Tests)** | `fe8852b` | Added `Escape` key handling, Tab focus trap, and focus restoration to `CameraModal.tsx` and fullscreen `IsometricStation3D.tsx`; added `VoiceButton.tsx` `SpeechRecognition.abort()` unmount cleanup, `voiceschanged` listener cleanup, `speechSynthesis.cancel()` on unmount, and `try/catch` around `start()`; removed `setState`-in-effect anti-patterns in `MapViewer.tsx`, `useNavigation.ts`, and `IsometricStation3D.tsx`; added `client/tests/components.test.tsx` and expanded `e2e/wayfinding.spec.ts`. |
 
 ---
 
-## 2. Files Changed
+## 2. Files Changed (Cumulative P0–P2)
 
-### Created
-- `shared/package.json`, `shared/tsconfig.json`, `shared/src/index.ts`
-- `shared/src/types/navigation.ts`, `shared/src/data/district-court.json`
-- `shared/src/navigation/graphRouter.ts`, `shared/src/navigation/graphValidator.ts`, `shared/src/navigation/localizationResolver.ts`
-- `shared/tests/graphRouter.test.ts`, `shared/tests/svgCrossCheck.test.ts`
-- `server/app.ts`, `server/navigationService.ts`
-- `server/ai/visionLocalizer.ts`, `server/ai/geminiLocalizer.ts`
-- `server/validation/navigateRequest.ts`, `server/infrastructure/logger.ts`
-- `server/tests/navigationService.test.ts`, `server/tests/validation.test.ts`, `server/tests/api.integration.test.ts`
-- `client/src/components/ErrorBoundary.tsx`, `client/src/hooks/useNavigation.ts`, `client/src/hooks/useOnlineStatus.ts`, `client/tests/App.test.tsx`
-- `vitest.config.ts`, `.github/workflows/ci.yml`
-- `docs/ARCHITECTURE_AUDIT.md`, `docs/DEPENDENCY_AUDIT.md`, `docs/TECHNICAL_DEBT.md`, `docs/PROPOSED_ARCHITECTURE.md`, `docs/IMPLEMENTATION_REPORT.md`
-
-### Modified
-- `package.json`, `package-lock.json`, `Dockerfile`
-- `client/package.json`, `client/tsconfig.json`, `client/vite.config.ts`, `client/src/main.tsx`, `client/src/App.tsx`, `client/src/utils/offline.ts`, `client/src/utils/i18n.ts`, `client/src/components/MapViewer.tsx`, `client/src/components/IsometricStation3D.tsx`
-- `server/index.ts`, `server/gemini.ts`, `server/package.json`, `server/tsconfig.json`
-
-### Deleted
-- `client/src/data/stations.json` (superseded by `shared/src/data/district-court.json`)
+- **Shared (`shared/`):** `package.json`, `tsconfig.json`, `src/index.ts`, `src/types/navigation.ts`, `src/data/district-court.json`, `src/navigation/{graphRouter,graphValidator,localizationResolver}.ts`, `tests/{graphRouter,svgCrossCheck}.test.ts`
+- **Server (`server/`):** `package.json`, `tsconfig.json`, `index.ts`, `app.ts`, `gemini.ts`, `navigationService.ts`, `ai/{visionLocalizer,geminiLocalizer}.ts`, `infrastructure/logger.ts`, `validation/navigateRequest.ts`, `tests/{navigationService,validation,api.integration}.test.ts`
+- **Client (`client/`):** `package.json`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/App.tsx`, `src/components/{CameraModal,ErrorBoundary,IsometricStation3D,MapViewer,VoiceButton}.tsx`, `src/features/station3d/{types,projection,hitTest,renderer,IsometricStation3D}.{ts,tsx}`, `src/hooks/{useNavigation,useOnlineStatus}.ts`, `src/utils/{i18n,offline}.ts`, `tests/{App,ErrorBoundary,components,station3d}.test.tsx` *(deleted obsolete `client/src/data/stations.json`)*
+- **Tooling & E2E:** `package.json`, `package-lock.json`, `Dockerfile`, `.gitignore`, `.prettierrc`, `.prettierignore`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `e2e/wayfinding.spec.ts`, `.github/workflows/ci.yml`
+- **Docs (`docs/`):** `ARCHITECTURE_AUDIT.md`, `DEPENDENCY_AUDIT.md`, `TECHNICAL_DEBT.md`, `PROPOSED_ARCHITECTURE.md`, `PRODUCTION_VERIFICATION.md`, `IMPLEMENTATION_REPORT.md`
 
 ---
 
-## 3. Key Architectural Decisions & Alternatives Considered
+## 3. Architectural Decisions & Demand-Driven 3D Analysis
 
-1. **Workspace Package (`@metromap/shared`) vs. Duplicated Logic / Monorepo Bundler**
-   - *Decision:* Added `shared` as an npm workspace compiled to CommonJS (`shared/dist`) for Node (`server`), and aliased directly to `shared/src/index.ts` in Vite/Vitest/`client/tsconfig.json`.
-   - *Alternative Rejected:* Copying graph files between `client` and `server` (causes drift) or switching `server` `rootDir` to `..` (breaks `server/dist/index.js` entrypoint layout).
-2. **Custom Zero-Dependency Dijkstra (`~140 LOC`) vs. External Graph Libraries**
-   - *Decision:* Implemented `runDijkstra()` + `buildAdjacency()` directly in `shared/src/navigation/graphRouter.ts`.
-   - *Alternative Rejected:* `graphlib` / `ngraph.path` add bundle weight and extra adapters for a ~50-node graph with domain-specific `liftFirst` edge filtering.
-3. **1:1 Floor-Segment Step Grouping vs. Per-Node Micro-Steps**
-   - *Decision:* Grouped contiguous nodes on the same floor into one aligned `steps[i]` + `mapSteps[i]` entry with full `pathPoints` polyline.
-   - *Rationale:* Preserves MetroMap's clean 1-step-per-floor commuter UX while eliminating the previous off-by-1/off-by-2 desynchronization between text steps and map floors.
-4. **Magic-Byte Image Sniffing vs. Trusting Client MIME Strings**
-   - *Decision:* Added JPEG/PNG/WebP header byte verification in `detectImageMimeType()` rather than trusting `image/jpeg` or `data:` prefixes.
-   - *Rationale:* Prevents SVG/HTML/arbitrary payloads from hitting the Gemini API.
-5. **Vitest `^2.1.9` vs. Vitest `5.x`**
-   - *Decision:* Pinned `vitest@^2.1.9` to share `vite@5.4.21` cleanly with `vite-plugin-pwa@1.1.0` (which does not yet list Vite 8 peer support and caused type conflicts when `vitest@5` installed `vite@8`).
+1. **Demand-Driven 3D Rendering Criteria (`client/src/features/station3d/renderer.ts`):**
+   - **Continuous `requestAnimationFrame` runs ONLY when:** camera is interpolating (`!hasConvergedCamera`), pointer drag is active, OR visible animated elements exist (`hasActiveSceneAnimation`: active route dashed flow/badge pulse on visible floors, `liftFirst`/`lift` filter cabin bobbing, or visible escalator step shimmer) AND `prefers-reduced-motion` is false AND tab is visible (`!document.hidden`) AND canvas is in viewport (`IntersectionObserver`).
+   - **Static scenes & hidden tabs/off-screen canvases:** Stop scheduling `requestAnimationFrame` immediately once camera lerp converges, switching to event-driven `scheduleRender()` on user input, prop/state changes, SVG `onload`, or `ResizeObserver`.
+2. **React Compiler-Clean State Management (`eslint-plugin-react-hooks`):**
+   - Eliminated synchronous `setState` inside `useEffect` in `useNavigation.ts` (lazy `useState` initializer for `localStorage`), `MapViewer.tsx` (URL-keyed SVG state), `CameraModal.tsx` (reset error in close handler), and `IsometricStation3D.tsx` (station-scoped selection state + effect-synchronized `renderParamsRef`).
 
 ---
 
 ## 4. Dependencies Added, Removed, or Moved
 
-| Workspace | Action | Package | Purpose / Impact |
+| Workspace | Action | Package | Purpose |
 |---|---|---|---|
-| `server` | **Added** | `zod` (`^4.6.7`) | Strict API request, destination enum, and image payload validation. |
-| `server` | **Added** | `lru-cache` (`^10.4.3`) | Bounded in-memory cache (`max: 500`, `ttl: 1h`) preventing OOM DoS. |
-| `server` | **Added** | `pino` | Structured JSON logging with request IDs, latency, and base64 redaction. |
-| `server` | **Removed** | `node-cache` | Replaced by `lru-cache`. |
-| `client` | **Moved** | `vite-plugin-pwa` (`1.1.0`) | Moved from `dependencies` → `devDependencies`, removing build tools and all 5 prod `npm audit` findings. |
-| Root (`devDep`) | **Added** | `vitest@^2.1.9`, `supertest`, `@types/supertest`, `@testing-library/react@^16.0.0`, `jsdom` | Automated test runner, HTTP contract tests, and React component integration tests. |
+| `server` | **Added** | `zod` (`^4.6.7`), `lru-cache` (`^10.4.3`), `pino` | Request/image validation, bounded cache (`max: 500`), structured logging. |
+| `server` | **Removed** | `node-cache` | Replaced by bounded `lru-cache`. |
+| `client` | **Moved** | `vite-plugin-pwa` (`1.1.0`) | `dependencies` → `devDependencies` (`0` prod audit vulns). |
+| Root (`devDep`) | **Added** | `vitest@^2.1.9`, `supertest`, `@types/supertest`, `@testing-library/react@^16.0.0`, `jsdom`, `@playwright/test`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `prettier` | Unit/API/UI/E2E testing, linting, and formatting. |
 
 ---
 
-## 5. Verification & Test Results (Post-P1)
+## 5. Verification Results (Post-P2, Commit `fe8852b`)
 
 | Check | Command | Result |
 |---|---|---|
-| TypeScript Strict Check | `npm run typecheck` | **Passed** (`shared`, `client`, `server` — 0 errors) |
-| Automated Test Suite | `npm test` | **Passed** (**6 files, 34 tests**: 8 graph routing/integrity, 1 SVG viewBox cross-check, 8 `NavigationService`/AI mock, 7 Zod/image/LRU validation, 6 Supertest API integration, 4 RTL `App` integration) |
-| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1636.65 KiB)` down from `20 entries (1685.46 KiB)`, `server` CJS) |
-| Production Security Audit | `npm audit --omit=dev` | **Passed** (`found 0 vulnerabilities`, down from 5) |
-| Not Executed | Live Gemini API / Docker build / Playwright E2E | Not run (no `GEMINI_API_KEY` in environment; Docker daemon & E2E deferred outside P0/P1). |
+| ESLint | `npm run lint` | **Passed** (`0` errors, `0` warnings) |
+| Prettier | `npm run format:check` | **Passed** (`All matched files use Prettier code style!`) |
+| TypeScript Strict Check | `npm run typecheck` | **Passed** (`shared`, `client`, `server` — `0` errors) |
+| Vitest Suite | `npm test` | **Passed** (**9 files, 41 tests**: graph routing/integrity, SVG viewBox, AI localization mock, Zod/MIME/LRU validation, Supertest API integration, ErrorBoundary, CameraModal/VoiceButton cleanup, Station3D renderer/hitTest, React `App` integration) |
+| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1640.98 KiB)`, `server` CJS) |
+| Playwright E2E | `npm run test:e2e -- --reporter=list` | **Passed** (**4/4 tests** on `chromium-mobile` Pixel 7 against `node server/dist/index.js`: initial load + non-Ground `L2→B2` transitions, SW + offline reload + persisted state + network recovery, corrupted `localStorage` recovery, 3D isometric + filters + `Escape` modal closing) |
+| Production Dependency Audit | `npm audit --omit=dev` | **Passed** (`0` vulnerabilities, verified at P1.5; no prod deps changed in P2) |
 
 ---
 
-## 6. Known Limitations & Remaining Technical Debt (Deferred P2/P3)
+## 6. Known Limitations & Remaining Technical Debt (P3 Untouched)
 
-- **P2 (Intentionally Deferred):**
-  - `client/src/components/IsometricStation3D.tsx` remains 1,739 lines with a continuous 60fps `requestAnimationFrame` loop (`TD-FE-03`, `TD-FE-04`).
-  - Minor UX/accessibility polish (`MapViewer.tsx` `"Reset"` string localization, modal `Escape`/focus trap, `VoiceButton` unmount cleanup, `CameraModal` busy state, `TD-FE-07`).
-  - ESLint/Prettier enforcement and Playwright offline browser E2E suite.
-- **P3 (Intentionally Deferred):**
-  - `agent.md` still references `swargate` station / `StepCard` (`TD-OPS-07`); onboarding additional stations onto `shared/src/data/`.
-- **Operational Note:** `express-rate-limit` and `LRUCache` are per-instance in-memory on Cloud Run; sufficient for current single/low-instance scale, upgradable to Redis/Memorystore if multi-instance quota abuse arises.
-
----
-
-## 7. Before / After Architecture Comparison
-
-| Aspect | Before (`a8b3452`) | After P0 + P1 (`3298e31`) |
-|---|---|---|
-| **Routing Engine** | Hardcoded 5×2 lookup table assuming `G` start; `steps` & `mapSteps` desynced; `L1→B1→G` bug | Pure Dijkstra graph router (`50` nodes, `64` edges) supporting any start floor, strict `liftFirst`, and 1:1 aligned steps & polylines |
-| **AI Role** | Free-form Gemini JSON inventing `steps` & `routeId` without `responseSchema`; `detectedLevel` ignored in UI | `responseSchema`-enforced localization only; `<0.4` confidence fallback; graph computes route; UI syncs `detectedLevel` & `landmarkId` |
-| **Validation & Caching** | Manual `typeof` checks, prompt injection surface, unvalidated JPEG, unbounded `NodeCache` | Zod schemas, base64 magic-byte MIME/size validation, bounded `LRUCache` (`max: 500`) |
-| **Frontend State** | 370-LOC `App.tsx`, partial `localStorage` losing destination/language, no `ErrorBoundary`, broken Vite `/api` dev | `useNavigation` + `useOnlineStatus` hooks, v2 full-state `localStorage` persistence, `ErrorBoundary`, Vite `/api` proxy |
-| **Container & Server** | Root user, `CMD ["npm", "start"]`, no `SIGTERM`, `/api/*` returns `index.html`, `console.log`, 5 prod audit vulns | `USER node`, `CMD ["node", "server/dist/index.js"]`, `SIGTERM` shutdown, `/api` 404 JSON, `no-cache` SW headers, `pino` JSON logs, 0 prod vulns |
-| **Verification** | 0 tests, no CI | 34 automated tests (graph, SVG, AI mock, security, API, React UI) + GitHub Actions CI |
+- **Environment Limitations:** Live Docker container build/run (`docker` CLI absent on host), Linux POSIX `SIGTERM` signal delivery, and live Google Gemini API calls (`GEMINI_API_KEY` not set) could not be executed locally and should be verified in a Linux/Cloud Run staging environment with Secret Manager.
+- **Remaining Minor Items:** `MapViewer.tsx` `"Reset"` zoom button text is not localized via `i18n.ts`; 3D `<canvas>` remains pointer/touch-oriented without keyboard object navigation.
+- **Deferred P3 Scope:** `agent.md` still references `swargate` / `StepCard`, and onboarding additional stations beyond District Court remains unstarted.

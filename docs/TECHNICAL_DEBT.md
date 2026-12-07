@@ -1,10 +1,10 @@
 # MetroMap — Technical Debt & Defect Register
 
 **Initial Audit Date:** 2026-12-08  
-**Post-Implementation Update:** 2026-12-08 (P0 + P1 resolved; P2/P3 remaining)  
+**Post-Implementation Update:** 2026-12-08 (P0 + P1 + P1.5 + P2 resolved; P3 remaining)  
 
-> **Resolved in P0/P1:** `TD-NAV-01..06` (graph router, 1:1 aligned steps, SVG bounds), `TD-AI-01..06` (Gemini localization-only + `responseSchema`, UI `detectedLevel`/`landmarkId` sync, Zod + image MIME/size check, bounded `LRUCache`), `TD-FE-01..02`, `TD-FE-05..06`, `TD-FE-03` (`App.tsx` decomposed via hooks), `TD-OPS-01..06` (34 Vitest/Supertest/RTL tests, CI, non-root Docker, `SIGTERM`, `/api` 404, cache headers, Pino logging, `npm audit --omit=dev` = 0 vulnerabilities).  
-> **Remaining (Deferred P2/P3):** `TD-FE-03` (`IsometricStation3D.tsx` 1,739-LOC modularization), `TD-FE-04` (on-demand 3D RAF rendering), `TD-FE-07` (modal `Escape`/focus trap, localized `"Reset"` label, `VoiceButton` unmount cleanup, `CameraModal` spinner), `TD-OPS-07` (`agent.md` sync & multi-station onboarding), ESLint/Prettier & Playwright E2E.
+> **Resolved in P0/P1/P2:** `TD-NAV-01..06`, `TD-AI-01..06`, `TD-FE-01..06` (including `IsometricStation3D.tsx` modularization into `client/src/features/station3d/` + demand-driven rendering with `IntersectionObserver`, `visibilitychange`, and `prefers-reduced-motion`), `TD-FE-07` modal `Escape`/focus trap & `VoiceButton` unmount/listener cleanup, `TD-OPS-01..06`, ESLint + Prettier + Playwright E2E suite.  
+> **Remaining (Deferred / Minor):** `TD-FE-07` minor polish (`MapViewer.tsx:187` hardcoded `"Reset"` label, unreachable `busy` text in `CameraModal.tsx`, keyboard navigation inside 3D `<canvas>`), `TD-OPS-07` (`agent.md` sync & multi-station onboarding — **P3**), and live Docker/Gemini runtime verification on a host with Docker + `GEMINI_API_KEY`.
 
 ---
 
