@@ -37,7 +37,9 @@ function App() {
               <h1 className="text-4xl font-extrabold tracking-tight text-brand">MetroMap</h1>
               <p className="mt-1 text-base font-medium text-slate-600">{s.subtitle}</p>
             </div>
-            <span className={`mt-1 rounded-full px-3 py-1 text-xs font-bold text-white ${online ? 'bg-route' : 'bg-slate-500'}`}>
+            <span
+              className={`mt-1 rounded-full px-3 py-1 text-xs font-bold text-white ${online ? 'bg-route' : 'bg-slate-500'}`}
+            >
               {online ? s.online : s.offline}
             </span>
           </div>
@@ -54,7 +56,9 @@ function App() {
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
             {stationList.map((item) => (
-              <option key={item.id} value={item.id}>{labelFor(item.id, nav.language)}</option>
+              <option key={item.id} value={item.id}>
+                {labelFor(item.id, nav.language)}
+              </option>
             ))}
           </select>
           <label htmlFor="destination" className="mt-4 block text-lg font-semibold text-ink">
@@ -67,7 +71,9 @@ function App() {
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
             {destinationList.map((item) => (
-              <option key={item.id} value={item.id}>{labelFor(item.id, nav.language)}</option>
+              <option key={item.id} value={item.id}>
+                {labelFor(item.id, nav.language)}
+              </option>
             ))}
           </select>
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
@@ -127,18 +133,24 @@ function App() {
               </button>
             ))}
           </div>
-          {([
-            ['gate', s.catGate],
-            ['station', s.catStation],
-            ['ticket', s.catTicket],
-            ['lift', s.catLift],
-            ['stairs', s.catStairs],
-          ] as const).map(([category, heading]) => {
-            const items = landmarkList.filter((item) => item.level === nav.pickFloor && item.category === category);
+          {(
+            [
+              ['gate', s.catGate],
+              ['station', s.catStation],
+              ['ticket', s.catTicket],
+              ['lift', s.catLift],
+              ['stairs', s.catStairs],
+            ] as const
+          ).map(([category, heading]) => {
+            const items = landmarkList.filter(
+              (item) => item.level === nav.pickFloor && item.category === category,
+            );
             if (!items.length) return null;
             return (
               <div key={category} className="mt-3">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{heading}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  {heading}
+                </p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {items.map((item) => {
                     const active = nav.landmarkId === item.id;
@@ -149,10 +161,15 @@ function App() {
                         onClick={() => nav.pickLocation(item.id)}
                         aria-pressed={active}
                         className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand ${
-                          active ? 'border-brand bg-brand text-white' : 'border-edge bg-surface text-ink'
+                          active
+                            ? 'border-brand bg-brand text-white'
+                            : 'border-edge bg-surface text-ink'
                         }`}
                       >
-                        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-white' : LINE_COLORS[landmarkLine(item.id)] ?? 'bg-slate-400'}`} />
+                        <span
+                          aria-hidden="true"
+                          className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-white' : (LINE_COLORS[landmarkLine(item.id)] ?? 'bg-slate-400')}`}
+                        />
                         {landmarkLabel(item.id, nav.language)}
                       </button>
                     );
@@ -186,7 +203,9 @@ function App() {
           language={nav.language}
           text={nav.currentText}
           disabled={nav.busy}
-          onTranscript={(text) => { void nav.runNavigation(undefined, text); }}
+          onTranscript={(text) => {
+            void nav.runNavigation(undefined, text);
+          }}
         />
 
         {nav.route && (
@@ -209,19 +228,32 @@ function App() {
               onNext={nav.nextStep}
             />
 
-            <section aria-live="polite" className="rounded-2xl border border-edge bg-card p-5 shadow-sm">
+            <section
+              aria-live="polite"
+              className="rounded-2xl border border-edge bg-card p-5 shadow-sm"
+            >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xl font-bold text-brand">{s.routeTo.replace('{place}', labelFor(nav.routeDestination, nav.language))}</h2>
+                <h2 className="text-xl font-bold text-brand">
+                  {s.routeTo.replace('{place}', labelFor(nav.routeDestination, nav.language))}
+                </h2>
                 <span className="text-xs font-semibold text-slate-500">
-                  {nav.source === 'ai' ? s.aiRoute : nav.source === 'saved' ? s.savedRoute : s.offlineRoute}
+                  {nav.source === 'ai'
+                    ? s.aiRoute
+                    : nav.source === 'saved'
+                      ? s.savedRoute
+                      : s.offlineRoute}
                 </span>
               </div>
               <p className="mt-1 text-sm text-slate-600">{nav.route.plainLanguageLocation}</p>
               {nav.route.warning && (
-                <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm font-semibold text-ink">{nav.route.warning}</p>
+                <p className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm font-semibold text-ink">
+                  {nav.route.warning}
+                </p>
               )}
               {nav.route.feederTip && (
-                <p className="mt-2 rounded-lg border border-aqua/30 bg-aqua/10 px-3 py-2 text-sm text-ink">{nav.route.feederTip}</p>
+                <p className="mt-2 rounded-lg border border-aqua/30 bg-aqua/10 px-3 py-2 text-sm text-ink">
+                  {nav.route.feederTip}
+                </p>
               )}
               <ol className="mt-4 space-y-3">
                 {nav.route.steps.map((step, index) => (
@@ -256,7 +288,10 @@ function App() {
         open={cameraOpen}
         busy={nav.busy}
         onClose={() => setCameraOpen(false)}
-        onCapture={(base64) => { setCameraOpen(false); void nav.runNavigation(base64); }}
+        onCapture={(base64) => {
+          setCameraOpen(false);
+          void nav.runNavigation(base64);
+        }}
       />
     </main>
   );

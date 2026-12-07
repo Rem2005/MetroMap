@@ -1,6 +1,10 @@
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
 import { districtCourtGraph, type AiLocalizationResult, type Language } from '@metromap/shared';
-import { parseLocalizationJson, type LocalizeParams, type VisionLocalizer } from './visionLocalizer';
+import {
+  parseLocalizationJson,
+  type LocalizeParams,
+  type VisionLocalizer,
+} from './visionLocalizer';
 
 const languageNames: Record<Language, string> = {
   en: 'English',
@@ -105,7 +109,14 @@ export class GeminiVisionLocalizer implements VisionLocalizer {
           parts: [
             { text: userPrompt },
             ...(params.imageBase64
-              ? [{ inlineData: { mimeType: params.imageMimeType ?? 'image/jpeg', data: params.imageBase64 } }]
+              ? [
+                  {
+                    inlineData: {
+                      mimeType: params.imageMimeType ?? 'image/jpeg',
+                      data: params.imageBase64,
+                    },
+                  },
+                ]
               : []),
           ],
         },

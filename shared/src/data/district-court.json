@@ -11,10 +11,7 @@
     {
       "level": "G",
       "rank": 1,
-      "viewBox": [
-        1241,
-        795
-      ],
+      "viewBox": [1241, 795],
       "plainName": {
         "en": "the street-level floor",
         "mr": "रस्त्याच्या पातळीवरील मजला",
@@ -24,10 +21,7 @@
     {
       "level": "L1",
       "rank": 2,
-      "viewBox": [
-        1303,
-        334
-      ],
+      "viewBox": [1303, 334],
       "plainName": {
         "en": "one floor above the street",
         "mr": "रस्त्यापेक्षा एक मजला वर",
@@ -37,10 +31,7 @@
     {
       "level": "L2",
       "rank": 3,
-      "viewBox": [
-        1218,
-        329
-      ],
+      "viewBox": [1218, 329],
       "plainName": {
         "en": "the Aqua Line platform floor",
         "mr": "अक्वा लाइन प्लॅटफॉर्म मजला",
@@ -50,10 +41,7 @@
     {
       "level": "B1",
       "rank": 0,
-      "viewBox": [
-        1355,
-        685
-      ],
+      "viewBox": [1355, 685],
       "plainName": {
         "en": "one floor below the street",
         "mr": "रस्त्यापेक्षा एक मजला खाली",
@@ -63,10 +51,7 @@
     {
       "level": "B2",
       "rank": -1,
-      "viewBox": [
-        1291,
-        414
-      ],
+      "viewBox": [1291, 414],
       "plainName": {
         "en": "the Purple Line platform floor",
         "mr": "पर्पल लाइन प्लॅटफॉर्म मजला",
@@ -78,9 +63,7 @@
     {
       "id": "swargate",
       "station": "district-court",
-      "goalNodeIds": [
-        "platform-b2-swargate"
-      ],
+      "goalNodeIds": ["platform-b2-swargate"],
       "label": {
         "en": "Swargate",
         "mr": "स्वारगेट",
@@ -98,9 +81,7 @@
     {
       "id": "pcmc",
       "station": "district-court",
-      "goalNodeIds": [
-        "platform-b2-pcmc"
-      ],
+      "goalNodeIds": ["platform-b2-pcmc"],
       "label": {
         "en": "PCMC",
         "mr": "पीसीएमसी",
@@ -118,9 +99,7 @@
     {
       "id": "vanaz",
       "station": "district-court",
-      "goalNodeIds": [
-        "platform-l2-vanaz"
-      ],
+      "goalNodeIds": ["platform-l2-vanaz"],
       "label": {
         "en": "Vanaz",
         "mr": "वनाझ",
@@ -138,9 +117,7 @@
     {
       "id": "ramwadi",
       "station": "district-court",
-      "goalNodeIds": [
-        "platform-l2-ramwadi"
-      ],
+      "goalNodeIds": ["platform-l2-ramwadi"],
       "label": {
         "en": "Ramwadi",
         "mr": "रामवाडी",
@@ -158,11 +135,7 @@
     {
       "id": "dc-gates",
       "station": "district-court",
-      "goalNodeIds": [
-        "gate-g-exit",
-        "gate-g-main",
-        "gate-g-left"
-      ],
+      "goalNodeIds": ["gate-g-exit", "gate-g-main", "gate-g-left"],
       "label": {
         "en": "Entry / Exit Gates",
         "mr": "प्रवेश / बाहेर पडण्याचे गेट",
@@ -186,10 +159,7 @@
       "level": "G",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        1105,
-        235
-      ],
+      "pin": [1105, 235],
       "label": {
         "en": "Entry / Exit Gate",
         "mr": "प्रवेश / बाहेर पडण्याचे गेट",
@@ -208,10 +178,7 @@
       "level": "G",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        30,
-        566
-      ],
+      "pin": [30, 566],
       "label": {
         "en": "Side Entry Gate",
         "mr": "बाजूचे प्रवेशद्वार",
@@ -230,10 +197,7 @@
       "level": "G",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        1140,
-        735
-      ],
+      "pin": [1140, 735],
       "label": {
         "en": "Street Exit Gate",
         "mr": "रस्त्यावरील बाहेर पडण्याचे गेट",
@@ -252,10 +216,7 @@
       "level": "G",
       "category": "ticket",
       "line": "purple",
-      "pin": [
-        500,
-        720
-      ],
+      "pin": [500, 720],
       "label": {
         "en": "Fare Gates",
         "mr": "टर्नस्टाइल",
@@ -274,10 +235,7 @@
       "level": "G",
       "category": "ticket",
       "line": "neutral",
-      "pin": [
-        493,
-        480
-      ],
+      "pin": [493, 480],
       "label": {
         "en": "Ticket / Enquiry Desk",
         "mr": "तिकीट / चौकशी कक्ष",
@@ -296,10 +254,7 @@
       "level": "G",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        296,
-        488
-      ],
+      "pin": [296, 488],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -318,10 +273,7 @@
       "level": "G",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        950,
-        470
-      ],
+      "pin": [950, 470],
       "label": {
         "en": "Stairs",
         "mr": "पायऱ्या",
@@ -340,10 +292,7 @@
       "level": "G",
       "category": "stairs",
       "line": "purple",
-      "pin": [
-        860,
-        495
-      ],
+      "pin": [860, 495],
       "label": {
         "en": "Escalator down",
         "mr": "खाली जाणारे एस्कॅलेटर",
@@ -362,10 +311,7 @@
       "level": "G",
       "category": "stairs",
       "line": "aqua",
-      "pin": [
-        820,
-        340
-      ],
+      "pin": [820, 340],
       "label": {
         "en": "Escalator up",
         "mr": "वर जाणारे एस्कॅलेटर",
@@ -384,10 +330,7 @@
       "level": "G",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        820,
-        720
-      ],
+      "pin": [820, 720],
       "label": {
         "en": "Escalator to exit",
         "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
@@ -406,10 +349,7 @@
       "level": "L1",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        5,
-        260
-      ],
+      "pin": [5, 260],
       "label": {
         "en": "Entry / Exit Gate",
         "mr": "प्रवेश / बाहेर पडण्याचे गेट",
@@ -428,10 +368,7 @@
       "level": "L1",
       "category": "ticket",
       "line": "purple",
-      "pin": [
-        1230,
-        160
-      ],
+      "pin": [1230, 160],
       "label": {
         "en": "Fare Gates",
         "mr": "टर्नस्टाइल",
@@ -450,10 +387,7 @@
       "level": "L1",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        885,
-        160
-      ],
+      "pin": [885, 160],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -472,10 +406,7 @@
       "level": "L1",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        885,
-        270
-      ],
+      "pin": [885, 270],
       "label": {
         "en": "Lower Lift",
         "mr": "खालची लिफ्ट",
@@ -494,10 +425,7 @@
       "level": "L1",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        280,
-        50
-      ],
+      "pin": [280, 50],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -516,10 +444,7 @@
       "level": "L1",
       "category": "stairs",
       "line": "aqua",
-      "pin": [
-        700,
-        50
-      ],
+      "pin": [700, 50],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -538,10 +463,7 @@
       "level": "L1",
       "category": "stairs",
       "line": "aqua",
-      "pin": [
-        1080,
-        50
-      ],
+      "pin": [1080, 50],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -560,10 +482,7 @@
       "level": "L2",
       "category": "station",
       "line": "aqua",
-      "pin": [
-        500,
-        80
-      ],
+      "pin": [500, 80],
       "label": {
         "en": "Ramwadi Platform",
         "mr": "रामवाडी प्लॅटफॉर्म",
@@ -582,10 +501,7 @@
       "level": "L2",
       "category": "station",
       "line": "aqua",
-      "pin": [
-        500,
-        230
-      ],
+      "pin": [500, 230],
       "label": {
         "en": "Vanaz Platform",
         "mr": "वनाझ प्लॅटफॉर्म",
@@ -604,10 +520,7 @@
       "level": "L2",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        660,
-        20
-      ],
+      "pin": [660, 20],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -626,10 +539,7 @@
       "level": "L2",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        660,
-        310
-      ],
+      "pin": [660, 310],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -648,10 +558,7 @@
       "level": "L2",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        280,
-        60
-      ],
+      "pin": [280, 60],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -670,10 +577,7 @@
       "level": "L2",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        280,
-        270
-      ],
+      "pin": [280, 270],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -692,10 +596,7 @@
       "level": "B1",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        860,
-        555
-      ],
+      "pin": [860, 555],
       "label": {
         "en": "Exit Gate",
         "mr": "बाहेर पडण्याचे गेट",
@@ -714,10 +615,7 @@
       "level": "B1",
       "category": "station",
       "line": "purple",
-      "pin": [
-        400,
-        120
-      ],
+      "pin": [400, 120],
       "label": {
         "en": "Purple Line Platform",
         "mr": "पर्पल लाइन प्लॅटफॉर्म",
@@ -736,10 +634,7 @@
       "level": "B1",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        950,
-        250
-      ],
+      "pin": [950, 250],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -758,10 +653,7 @@
       "level": "B1",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        900,
-        200
-      ],
+      "pin": [900, 200],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -780,10 +672,7 @@
       "level": "B1",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        950,
-        500
-      ],
+      "pin": [950, 500],
       "label": {
         "en": "Escalator to exit",
         "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
@@ -802,10 +691,7 @@
       "level": "B2",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        200,
-        200
-      ],
+      "pin": [200, 200],
       "label": {
         "en": "Main Exit",
         "mr": "मुख्य प्रवेशद्वार",
@@ -824,10 +710,7 @@
       "level": "B2",
       "category": "gate",
       "line": "neutral",
-      "pin": [
-        1050,
-        200
-      ],
+      "pin": [1050, 200],
       "label": {
         "en": "Concourse Exit",
         "mr": "कॉरिडोर प्रवेशद्वार",
@@ -846,10 +729,7 @@
       "level": "B2",
       "category": "station",
       "line": "purple",
-      "pin": [
-        600,
-        115
-      ],
+      "pin": [600, 115],
       "label": {
         "en": "Swargate Platform",
         "mr": "स्वारगेट प्लॅटफॉर्म",
@@ -868,10 +748,7 @@
       "level": "B2",
       "category": "station",
       "line": "purple",
-      "pin": [
-        600,
-        290
-      ],
+      "pin": [600, 290],
       "label": {
         "en": "PCMC Platform",
         "mr": "पीसीएमसी प्लॅटफॉर्म",
@@ -890,10 +767,7 @@
       "level": "B2",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        200,
-        200
-      ],
+      "pin": [200, 200],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -912,10 +786,7 @@
       "level": "B2",
       "category": "lift",
       "line": "neutral",
-      "pin": [
-        1030,
-        200
-      ],
+      "pin": [1030, 200],
       "label": {
         "en": "Lift",
         "mr": "लिफ्ट",
@@ -934,10 +805,7 @@
       "level": "B2",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        400,
-        200
-      ],
+      "pin": [400, 200],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",
@@ -956,10 +824,7 @@
       "level": "B2",
       "category": "stairs",
       "line": "neutral",
-      "pin": [
-        850,
-        200
-      ],
+      "pin": [850, 200],
       "label": {
         "en": "Escalator",
         "mr": "एस्कॅलेटर",

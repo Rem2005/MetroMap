@@ -14,7 +14,10 @@ export interface VisionLocalizer {
 }
 
 export function parseLocalizationJson(raw: string): Partial<AiLocalizationResult> {
-  const cleaned = raw.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+  const cleaned = raw
+    .replace(/^```(?:json)?/i, '')
+    .replace(/```$/i, '')
+    .trim();
   if (!cleaned) {
     throw new Error('Empty AI localization response');
   }

@@ -24,9 +24,10 @@ export function resolveAiLocalization(
   const fallbackLandmark =
     graph.landmarks.find((l) => l.id === fallbackLandmarkId) ?? graph.landmarks[0];
 
-  const rawConfidence = typeof raw.confidence === 'number' && Number.isFinite(raw.confidence)
-    ? Math.max(0, Math.min(1, raw.confidence))
-    : 0;
+  const rawConfidence =
+    typeof raw.confidence === 'number' && Number.isFinite(raw.confidence)
+      ? Math.max(0, Math.min(1, raw.confidence))
+      : 0;
 
   const detectedLevel: LevelId | null =
     typeof raw.detectedLevel === 'string' && validLevels.has(raw.detectedLevel as LevelId)
@@ -69,6 +70,7 @@ export function resolveAiLocalization(
     uncertain,
     plainLanguageLocation,
     warning: typeof raw.warning === 'string' && raw.warning.trim() ? raw.warning.trim() : null,
-    feederTip: typeof raw.feederTip === 'string' && raw.feederTip.trim() ? raw.feederTip.trim() : null,
+    feederTip:
+      typeof raw.feederTip === 'string' && raw.feederTip.trim() ? raw.feederTip.trim() : null,
   };
 }

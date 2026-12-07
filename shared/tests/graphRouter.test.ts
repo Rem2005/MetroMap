@@ -68,19 +68,19 @@ describe('computeGraphRoute (Dijkstra indoor navigation)', () => {
   });
 
   it('routes B2 PCMC -> L2 Vanaz upwards through B1 -> G -> L1 -> L2', () => {
-    const result = computeGraphRoute(
-      districtCourtGraph,
-      'platform-b2-pcmc',
-      'vanaz',
-      true,
-      'en',
-    );
+    const result = computeGraphRoute(districtCourtGraph, 'platform-b2-pcmc', 'vanaz', true, 'en');
     expect(result.mapSteps.map((s) => s.level)).toEqual(['B2', 'B1', 'G', 'L1', 'L2']);
     expect(result.edgeModes.filter((m) => m === 'lift').length).toBe(4);
   });
 
   it('routes L1 -> dc-gates directly down L1 -> G without going into B1', () => {
-    const result = computeGraphRoute(districtCourtGraph, 'escalator-l1-right', 'dc-gates', false, 'en');
+    const result = computeGraphRoute(
+      districtCourtGraph,
+      'escalator-l1-right',
+      'dc-gates',
+      false,
+      'en',
+    );
     expect(result.mapSteps.map((s) => s.level)).toEqual(['L1', 'G']);
     expect(result.mapSteps.map((s) => s.level)).not.toContain('B1');
   });
@@ -117,8 +117,8 @@ describe('computeGraphRoute (Dijkstra indoor navigation)', () => {
       ...districtCourtGraph,
       edges: districtCourtGraph.edges.filter((e) => e.mode !== 'lift'),
     };
-    expect(() =>
-      computeGraphRoute(noLiftGraph, 'gate-g-main', 'swargate', true, 'en'),
-    ).toThrow(UnreachableRouteError);
+    expect(() => computeGraphRoute(noLiftGraph, 'gate-g-main', 'swargate', true, 'en')).toThrow(
+      UnreachableRouteError,
+    );
   });
 });

@@ -136,4 +136,3 @@ export interface ResolvedLocalization {
   warning: string | null;
   feederTip: string | null;
 }
-

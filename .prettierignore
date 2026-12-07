@@ -1,0 +1,12 @@
+node_modules/
+dist/
+shared/dist/
+client/dist/
+server/dist/
+test-results/
+playwright-report/
+client/public/maps/*.svg
+package-lock.json
+docs/
+README.md
+agent.md

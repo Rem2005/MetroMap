@@ -140,7 +140,12 @@ describe('NavigationService (deterministic graph + AI localization)', () => {
     };
     const slowService = new NavigationService(slowLocalizer, createMemoryCache(), 20);
     await expect(
-      slowService.navigate({ destination: 'swargate', liftFirst: false, language: 'en', imageBase64: 'abc' }),
+      slowService.navigate({
+        destination: 'swargate',
+        liftFirst: false,
+        language: 'en',
+        imageBase64: 'abc',
+      }),
     ).rejects.toMatchObject({ statusCode: 503 });
 
     const failingLocalizer: VisionLocalizer = {
@@ -149,7 +154,12 @@ describe('NavigationService (deterministic graph + AI localization)', () => {
     };
     const failService = new NavigationService(failingLocalizer, createMemoryCache(), 5000);
     await expect(
-      failService.navigate({ destination: 'swargate', liftFirst: false, language: 'en', imageBase64: 'abc' }),
+      failService.navigate({
+        destination: 'swargate',
+        liftFirst: false,
+        language: 'en',
+        imageBase64: 'abc',
+      }),
     ).rejects.toBeInstanceOf(NavigationServiceError);
   });
 });

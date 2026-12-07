@@ -124,7 +124,11 @@ export function localNavigate(
   return computeGraphRoute(districtCourtGraph, landmarkId, destination, liftFirst, language).route;
 }
 
-export function mapStepsFor(landmarkId: string, destination: string, liftFirst: boolean): MapStep[] {
+export function mapStepsFor(
+  landmarkId: string,
+  destination: string,
+  liftFirst: boolean,
+): MapStep[] {
   return computeGraphRoute(districtCourtGraph, landmarkId, destination, liftFirst, 'en').mapSteps;
 }
 
@@ -142,7 +146,10 @@ export interface RouteResult {
   source: 'ai' | 'offline';
 }
 
-function resolveLandmarkFromResponse(aiRoute: NavigationResponse, fallbackLandmarkId: string): string {
+function resolveLandmarkFromResponse(
+  aiRoute: NavigationResponse,
+  fallbackLandmarkId: string,
+): string {
   if (
     aiRoute.detectedLandmarkId &&
     districtCourtGraph.landmarks.some((item) => item.id === aiRoute.detectedLandmarkId)
@@ -153,7 +160,10 @@ function resolveLandmarkFromResponse(aiRoute: NavigationResponse, fallbackLandma
   return byLevel?.id ?? fallbackLandmarkId;
 }
 
-export async function requestRoute(payload: NavigatePayload, landmarkId: string): Promise<RouteResult> {
+export async function requestRoute(
+  payload: NavigatePayload,
+  landmarkId: string,
+): Promise<RouteResult> {
   const persistAndReturn = (route: NavigationResponse, source: 'ai' | 'offline'): RouteResult => {
     saveRouteState({
       route,

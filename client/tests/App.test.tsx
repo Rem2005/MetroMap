@@ -122,7 +122,9 @@ describe('MetroMap App integration', () => {
       expect(screen.getByText('Saved route')).toBeTruthy();
     });
     expect((screen.getByLabelText('Where to go') as HTMLSelectElement).value).toBe('vanaz');
-    expect(screen.getByRole('switch', { name: 'Lift-First Mode' }).getAttribute('aria-checked')).toBe('true');
+    expect(
+      screen.getByRole('switch', { name: 'Lift-First Mode' }).getAttribute('aria-checked'),
+    ).toBe('true');
     expect(screen.getByText(/Floor map — B2/)).toBeTruthy();
   });
 });

@@ -1,7 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app';
-import type { VisionLocalizer } from '../ai/visionLocalizer';
 
 describe('Express API Integration Tests', () => {
   it('GET /api/health returns 200 ok with aiConfigured flag and Helmet security headers', async () => {

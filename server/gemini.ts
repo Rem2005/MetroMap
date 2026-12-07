@@ -8,7 +8,10 @@ import { validateNavigatePayload } from './validation/navigateRequest';
 const TIMEOUT_MS = 5000;
 const defaultLocalizer = new GeminiVisionLocalizer(process.env.GEMINI_API_KEY);
 
-export function createNavigateHandler(cache: RouteCache, localizer: VisionLocalizer = defaultLocalizer) {
+export function createNavigateHandler(
+  cache: RouteCache,
+  localizer: VisionLocalizer = defaultLocalizer,
+) {
   const service = new NavigationService(localizer, cache, TIMEOUT_MS);
 
   return async (req: Request, res: Response) => {

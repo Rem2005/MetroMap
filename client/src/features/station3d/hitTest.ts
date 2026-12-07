@@ -7,9 +7,7 @@ export function pointInPoly(px: number, py: number, poly: { x: number; y: number
     const yi = poly[i].y;
     const xj = poly[j].x;
     const yj = poly[j].y;
-    const intersect =
-      (yi > py) !== (yj > py) &&
-      px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-6) + xi;
+    const intersect = yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi || 1e-6) + xi;
     if (intersect) inside = !inside;
   }
   return inside;

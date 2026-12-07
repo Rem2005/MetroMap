@@ -85,7 +85,9 @@ function formatArrivalStep(
   if (language === 'mr') {
     if (isStart) {
       const prefix = PREFIX_YOU_ARE_HERE.mr.replace('{place}', startLocation);
-      return walkedOnFloor ? `${prefix} हिरव्या मार्गाने चाला. ${arrivalInstruction}` : `${prefix} ${arrivalInstruction}`;
+      return walkedOnFloor
+        ? `${prefix} हिरव्या मार्गाने चाला. ${arrivalInstruction}`
+        : `${prefix} ${arrivalInstruction}`;
     }
     return walkedOnFloor
       ? `${floorName} येथे हिरव्या मार्गाने चाला. ${arrivalInstruction}`
@@ -94,7 +96,9 @@ function formatArrivalStep(
   if (language === 'hi') {
     if (isStart) {
       const prefix = PREFIX_YOU_ARE_HERE.hi.replace('{place}', startLocation);
-      return walkedOnFloor ? `${prefix} हरे मार्ग पर चलें। ${arrivalInstruction}` : `${prefix} ${arrivalInstruction}`;
+      return walkedOnFloor
+        ? `${prefix} हरे मार्ग पर चलें। ${arrivalInstruction}`
+        : `${prefix} ${arrivalInstruction}`;
     }
     return walkedOnFloor
       ? `${floorName} पर हरे मार्ग पर चलें। ${arrivalInstruction}`
@@ -102,7 +106,9 @@ function formatArrivalStep(
   }
   if (isStart) {
     const prefix = PREFIX_YOU_ARE_HERE.en.replace('{place}', startLocation);
-    return walkedOnFloor ? `${prefix} Follow the green path. ${arrivalInstruction}` : `${prefix} ${arrivalInstruction}`;
+    return walkedOnFloor
+      ? `${prefix} Follow the green path. ${arrivalInstruction}`
+      : `${prefix} ${arrivalInstruction}`;
   }
   return walkedOnFloor
     ? `On ${floorName}, follow the green path. ${arrivalInstruction}`
@@ -210,7 +216,9 @@ export class UnreachableRouteError extends Error {
     public readonly destinationId: string,
     public readonly liftFirst: boolean,
   ) {
-    super(`No ${liftFirst ? 'lift-accessible ' : ''}route from "${landmarkId}" to "${destinationId}".`);
+    super(
+      `No ${liftFirst ? 'lift-accessible ' : ''}route from "${landmarkId}" to "${destinationId}".`,
+    );
     this.name = 'UnreachableRouteError';
   }
 }
@@ -232,7 +240,9 @@ export function computeGraphRoute(
   }
 
   const nodeById = new Map<string, GraphNode>(graph.nodes.map((node) => [node.id, node]));
-  const floorByLevel = new Map<LevelId, FloorSpec>(graph.floors.map((floor) => [floor.level, floor]));
+  const floorByLevel = new Map<LevelId, FloorSpec>(
+    graph.floors.map((floor) => [floor.level, floor]),
+  );
 
   const path = runDijkstra(graph, landmark.nodeId, destination.goalNodeIds, liftFirst);
   if (!path) {
@@ -274,7 +284,11 @@ export function computeGraphRoute(
     const floorName = curFloor?.plainName[language] ?? seg.level;
     const pathPoints = dedupePoints(seg.nodes.map((n) => [n.x, n.y]));
     const walkedOnFloor = pathPoints.length > 1;
-    const pinNode = isStart ? seg.nodes[0] : isLast ? seg.nodes[seg.nodes.length - 1] : seg.nodes[0];
+    const pinNode = isStart
+      ? seg.nodes[0]
+      : isLast
+        ? seg.nodes[seg.nodes.length - 1]
+        : seg.nodes[0];
 
     mapSteps.push({
       station: graph.station.id,
@@ -290,7 +304,11 @@ export function computeGraphRoute(
       const direction: 'up' | 'down' =
         (nextFloor?.rank ?? 0) > (curFloor?.rank ?? 0) ? 'up' : 'down';
       const transitionMode: Exclude<EdgeMode, 'walk'> =
-        seg.transitionOut.mode === 'walk' ? (liftFirst ? 'lift' : 'escalator') : seg.transitionOut.mode;
+        seg.transitionOut.mode === 'walk'
+          ? liftFirst
+            ? 'lift'
+            : 'escalator'
+          : seg.transitionOut.mode;
       steps.push(
         formatFloorTransitionStep(
           language,

@@ -31,7 +31,9 @@ export function getVisibleFloors(
   );
   return [...floors]
     .sort((a, b) => a.index - b.index)
-    .filter((f) => (isolateFloor ? f.index === selectedFloorIdx : Math.abs(f.index - selectedFloorIdx) <= 1));
+    .filter((f) =>
+      isolateFloor ? f.index === selectedFloorIdx : Math.abs(f.index - selectedFloorIdx) <= 1,
+    );
 }
 
 export function hasConvergedCamera(cam: CameraState, target: CameraState): boolean {
@@ -51,7 +53,10 @@ export function hasConvergedCamera(cam: CameraState, target: CameraState): boole
  * 2. Lift cabin bobbing indicator (when Lift-First mode or Lift filter is active)
  * 3. Escalator step wave (when escalators are visible and not filtered out)
  */
-export function hasActiveSceneAnimation(params: RenderSceneParams, reducedMotion: boolean): boolean {
+export function hasActiveSceneAnimation(
+  params: RenderSceneParams,
+  reducedMotion: boolean,
+): boolean {
   if (reducedMotion) return false;
 
   const visibleSet = new Set(params.orderedFloors.map((f) => f.level));
@@ -172,7 +177,11 @@ export function renderStation3DFrame(
         cy,
         scale,
         floorAlpha,
-        { stroke: isCurrent ? floor.accent : floor.rimColor, strokeWidth: isCurrent ? 1.5 : 0.85, floorLevel: floor.level },
+        {
+          stroke: isCurrent ? floor.accent : floor.rimColor,
+          strokeWidth: isCurrent ? 1.5 : 0.85,
+          floorLevel: floor.level,
+        },
       );
     }
 
@@ -330,9 +339,27 @@ export function renderStation3DFrame(
       const ox = floor.offsetX ?? 0;
       const oz = floor.offsetZ ?? 0;
       const svgY = floor.y - 0.015;
-      const p00 = projectPoint({ x: ox - floor.width / 2, y: svgY, z: oz - floor.depth / 2 }, cam, cx, cy, scale);
-      const p10 = projectPoint({ x: ox + floor.width / 2, y: svgY, z: oz - floor.depth / 2 }, cam, cx, cy, scale);
-      const p01 = projectPoint({ x: ox - floor.width / 2, y: svgY, z: oz + floor.depth / 2 }, cam, cx, cy, scale);
+      const p00 = projectPoint(
+        { x: ox - floor.width / 2, y: svgY, z: oz - floor.depth / 2 },
+        cam,
+        cx,
+        cy,
+        scale,
+      );
+      const p10 = projectPoint(
+        { x: ox + floor.width / 2, y: svgY, z: oz - floor.depth / 2 },
+        cam,
+        cx,
+        cy,
+        scale,
+      );
+      const p01 = projectPoint(
+        { x: ox - floor.width / 2, y: svgY, z: oz + floor.depth / 2 },
+        cam,
+        cx,
+        cy,
+        scale,
+      );
       const iw = floorImg.naturalWidth;
       const ih = floorImg.naturalHeight;
       const a = (p10.x - p00.x) / iw;
@@ -354,16 +381,40 @@ export function renderStation3DFrame(
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
       ctx.lineWidth = 0.8;
       for (let gx = -floor.width / 2 + 2; gx < floor.width / 2; gx += 2.5) {
-        const p0 = projectPoint({ x: gx, y: floor.y - 0.01, z: -floor.depth / 2 }, cam, cx, cy, scale);
-        const p1 = projectPoint({ x: gx, y: floor.y - 0.01, z: floor.depth / 2 }, cam, cx, cy, scale);
+        const p0 = projectPoint(
+          { x: gx, y: floor.y - 0.01, z: -floor.depth / 2 },
+          cam,
+          cx,
+          cy,
+          scale,
+        );
+        const p1 = projectPoint(
+          { x: gx, y: floor.y - 0.01, z: floor.depth / 2 },
+          cam,
+          cx,
+          cy,
+          scale,
+        );
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
         ctx.stroke();
       }
       for (let gz = -floor.depth / 2 + 2; gz < floor.depth / 2; gz += 2.5) {
-        const p0 = projectPoint({ x: -floor.width / 2, y: floor.y - 0.01, z: gz }, cam, cx, cy, scale);
-        const p1 = projectPoint({ x: floor.width / 2, y: floor.y - 0.01, z: gz }, cam, cx, cy, scale);
+        const p0 = projectPoint(
+          { x: -floor.width / 2, y: floor.y - 0.01, z: gz },
+          cam,
+          cx,
+          cy,
+          scale,
+        );
+        const p1 = projectPoint(
+          { x: floor.width / 2, y: floor.y - 0.01, z: gz },
+          cam,
+          cx,
+          cy,
+          scale,
+        );
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
         ctx.lineTo(p1.x, p1.y);
@@ -404,9 +455,10 @@ export function renderStation3DFrame(
     const minY = orderedFloors[0]?.y ?? 0;
     const maxY = orderedFloors[orderedFloors.length - 1]?.y ?? minY;
     const span = Math.max(0.1, maxY - minY);
-    const bobY = orderedFloors.length > 1
-      ? minY + ((Math.sin(timeSec * 1.1) * 0.5 + 0.5) * span) + 0.8
-      : minY + 0.85 + Math.sin(timeSec * 2) * 0.25;
+    const bobY =
+      orderedFloors.length > 1
+        ? minY + (Math.sin(timeSec * 1.1) * 0.5 + 0.5) * span + 0.8
+        : minY + 0.85 + Math.sin(timeSec * 2) * 0.25;
     const cabinScreen = projectPoint({ x: liftX, y: bobY, z: liftZ }, cam, cx, cy, scale);
     ctx.save();
     ctx.beginPath();

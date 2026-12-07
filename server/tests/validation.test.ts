@@ -51,7 +51,12 @@ describe('validateNavigatePayload (Zod + image MIME/size validation)', () => {
   });
 
   it('accepts valid JPEG, PNG, and WebP base64 payloads (including data URL prefix)', () => {
-    for (const b64 of [TINY_JPEG_B64, `data:image/jpeg;base64,${TINY_JPEG_B64}`, TINY_PNG_B64, TINY_WEBP_B64]) {
+    for (const b64 of [
+      TINY_JPEG_B64,
+      `data:image/jpeg;base64,${TINY_JPEG_B64}`,
+      TINY_PNG_B64,
+      TINY_WEBP_B64,
+    ]) {
       const res = validateNavigatePayload({ destination: 'vanaz', imageBase64: b64 });
       expect(res.ok).toBe(true);
     }
@@ -63,8 +68,15 @@ describe('validateNavigatePayload (Zod + image MIME/size validation)', () => {
   it('rejects spoofed non-image payloads (e.g. SVG/HTML/arbitrary text) and invalid base64', () => {
     const svgB64 = Buffer.from('<svg onload=alert(1)></svg>').toString('base64');
     expect(validateNavigatePayload({ destination: 'ramwadi', imageBase64: svgB64 }).ok).toBe(false);
-    expect(validateNavigatePayload({ destination: 'ramwadi', imageBase64: 'data:image/svg+xml;base64,' + svgB64 }).ok).toBe(false);
-    expect(validateNavigatePayload({ destination: 'ramwadi', imageBase64: '!!!not-base64!!!' }).ok).toBe(false);
+    expect(
+      validateNavigatePayload({
+        destination: 'ramwadi',
+        imageBase64: 'data:image/svg+xml;base64,' + svgB64,
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateNavigatePayload({ destination: 'ramwadi', imageBase64: '!!!not-base64!!!' }).ok,
+    ).toBe(false);
   });
 
   it('rejects decoded images larger than 1.5 MB', () => {

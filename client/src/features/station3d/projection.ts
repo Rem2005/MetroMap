@@ -1,10 +1,4 @@
-import type {
-  DoorPart,
-  Point2D,
-  StairsPart,
-  TrainPart,
-  Vec3,
-} from '../../data/stationModels3d';
+import type { DoorPart, Point2D, StairsPart, TrainPart, Vec3 } from '../../data/stationModels3d';
 import type { CameraState, Projected, RenderPoly } from './types';
 
 export function clamp(v: number, min: number, max: number): number {
@@ -13,9 +7,13 @@ export function clamp(v: number, min: number, max: number): number {
 
 export function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
-  const full = clean.length === 3
-    ? clean.split('').map((c) => c + c).join('')
-    : clean.padEnd(6, '0').slice(0, 6);
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
   const num = parseInt(full, 16);
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
@@ -71,7 +69,14 @@ export function pushBoxPolys(
   cy: number,
   scale: number,
   alpha: number,
-  opts?: { stroke?: string; strokeWidth?: number; featureId?: string; floorLevel?: string; layerBias?: number; angleY?: number },
+  opts?: {
+    stroke?: string;
+    strokeWidth?: number;
+    featureId?: string;
+    floorLevel?: string;
+    layerBias?: number;
+    angleY?: number;
+  },
 ) {
   const hx = size.x / 2;
   const hy = size.y / 2;
@@ -154,7 +159,14 @@ export function pushSubdividedBoxPolys(
   cy: number,
   scale: number,
   alpha: number,
-  opts?: { stroke?: string; strokeWidth?: number; featureId?: string; floorLevel?: string; layerBias?: number; angleY?: number },
+  opts?: {
+    stroke?: string;
+    strokeWidth?: number;
+    featureId?: string;
+    floorLevel?: string;
+    layerBias?: number;
+    angleY?: number;
+  },
 ) {
   const maxChunk = 4.2;
   const nx = size.x > maxChunk ? Math.ceil(size.x / maxChunk) : 1;
@@ -209,8 +221,12 @@ export function pushPolygonSlabPolys(
   floorLevel: string,
 ) {
   const botY = topY - thickness;
-  const topProj = footprint.map((p) => projectPoint({ x: p.x, y: topY, z: p.z }, cam, cx, cy, scale));
-  const botProj = footprint.map((p) => projectPoint({ x: p.x, y: botY, z: p.z }, cam, cx, cy, scale));
+  const topProj = footprint.map((p) =>
+    projectPoint({ x: p.x, y: topY, z: p.z }, cam, cx, cy, scale),
+  );
+  const botProj = footprint.map((p) =>
+    projectPoint({ x: p.x, y: botY, z: p.z }, cam, cx, cy, scale),
+  );
   const vx = Math.sin(cam.yaw) * Math.cos(cam.pitch);
   const vz = Math.cos(cam.yaw) * Math.cos(cam.pitch);
 
@@ -226,7 +242,8 @@ export function pushPolygonSlabPolys(
 
     const shade = faceShade(nx, 0.15, nz);
     const sidePts = [botProj[i], botProj[j], topProj[j], topProj[i]];
-    const avgDepth = (sidePts[0].depth + sidePts[1].depth + sidePts[2].depth + sidePts[3].depth) / 4;
+    const avgDepth =
+      (sidePts[0].depth + sidePts[1].depth + sidePts[2].depth + sidePts[3].depth) / 4;
     polys.push({
       pts: sidePts,
       depth: avgDepth - 0.1,
@@ -279,7 +296,7 @@ export function pushStairsPolys(
 
     let stepColor = color;
     if (isEscalator && timeSec !== undefined) {
-      const phase = ((i / steps) - ((timeSec * 0.85) % 1) + 1) % 1;
+      const phase = (i / steps - ((timeSec * 0.85) % 1) + 1) % 1;
       if (phase < 0.22) {
         stepColor = '#64BBE8';
       }
@@ -295,7 +312,13 @@ export function pushStairsPolys(
       cy,
       scale,
       alpha,
-      { stroke: highlightStroke ?? shadeHex(color, 0.72), strokeWidth: highlightStroke ? 1.5 : 0.75, featureId, layerBias: 0.08, angleY: runAngle },
+      {
+        stroke: highlightStroke ?? shadeHex(color, 0.72),
+        strokeWidth: highlightStroke ? 1.5 : 0.75,
+        featureId,
+        layerBias: 0.08,
+        angleY: runAngle,
+      },
     );
   }
 
@@ -350,7 +373,12 @@ export function pushTrainPolys(
     cy,
     scale,
     alpha,
-    { stroke: highlightStroke ?? '#64748B', strokeWidth: highlightStroke ? 1.8 : 0.9, featureId, layerBias: 0.1 },
+    {
+      stroke: highlightStroke ?? '#64748B',
+      strokeWidth: highlightStroke ? 1.8 : 0.9,
+      featureId,
+      layerBias: 0.1,
+    },
   );
   pushSubdividedBoxPolys(
     polys,
@@ -429,7 +457,13 @@ export function pushDoorPolys(
     cy,
     scale,
     alpha,
-    { stroke: highlightStroke, strokeWidth: highlightStroke ? 1.8 : 0.85, featureId, layerBias: 0.12, angleY },
+    {
+      stroke: highlightStroke,
+      strokeWidth: highlightStroke ? 1.8 : 0.85,
+      featureId,
+      layerBias: 0.12,
+      angleY,
+    },
   );
   const pillarOffset = (axis === 'z' ? depth : width) / 2 - 0.08;
   for (const side of [-1, 1]) {
@@ -466,7 +500,13 @@ export function pushDoorPolys(
     cy,
     scale,
     Math.min(alpha, 0.55),
-    { stroke: highlightStroke ?? frameColor, strokeWidth: highlightStroke ? 1.8 : 1, featureId, layerBias: 0.11, angleY },
+    {
+      stroke: highlightStroke ?? frameColor,
+      strokeWidth: highlightStroke ? 1.8 : 1,
+      featureId,
+      layerBias: 0.11,
+      angleY,
+    },
   );
 }
 

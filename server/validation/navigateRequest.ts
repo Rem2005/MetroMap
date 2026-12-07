@@ -13,9 +13,16 @@ const navigateBodySchema = z.object({
   destination: z.enum(VALID_DESTINATIONS, {
     message: 'Valid destination is required',
   }),
-  language: z.enum(['en', 'mr', 'hi'] as [Language, ...Language[]]).optional().default('en'),
+  language: z
+    .enum(['en', 'mr', 'hi'] as [Language, ...Language[]])
+    .optional()
+    .default('en'),
   liftFirst: z.boolean().optional().default(false),
-  query: z.string().trim().max(MAX_QUERY_LENGTH, `query must be at most ${MAX_QUERY_LENGTH} characters`).optional(),
+  query: z
+    .string()
+    .trim()
+    .max(MAX_QUERY_LENGTH, `query must be at most ${MAX_QUERY_LENGTH} characters`)
+    .optional(),
   landmarkId: z.string().trim().max(64).optional(),
   imageBase64: z.string().max(2_100_000, 'image payload too large').optional(),
 });
@@ -67,7 +74,9 @@ export function validateAndNormalizeImage(raw: string): {
 } {
   let stripped = raw.trim();
   if (stripped.startsWith('data:')) {
-    const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(stripped);
+    const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(
+      stripped,
+    );
     if (!match) {
       throw new Error('Unsupported data URL image format');
     }
@@ -93,8 +102,7 @@ export function validateAndNormalizeImage(raw: string): {
 }
 
 export type ValidationResult =
-  | { ok: true; data: ValidatedNavigateRequest }
-  | { ok: false; error: string };
+  { ok: true; data: ValidatedNavigateRequest } | { ok: false; error: string };
 
 export function validateNavigatePayload(rawBody: unknown): ValidationResult {
   const parsed = navigateBodySchema.safeParse(rawBody ?? {});

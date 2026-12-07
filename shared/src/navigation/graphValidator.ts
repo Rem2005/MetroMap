@@ -10,10 +10,16 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
     errors.push({ code: 'NO_FLOORS', message: 'Station graph must define at least one floor.' });
   }
   if (!graph.destinations.length) {
-    errors.push({ code: 'NO_DESTINATIONS', message: 'Station graph must define at least one destination.' });
+    errors.push({
+      code: 'NO_DESTINATIONS',
+      message: 'Station graph must define at least one destination.',
+    });
   }
   if (!graph.landmarks.length) {
-    errors.push({ code: 'NO_LANDMARKS', message: 'Station graph must define at least one landmark.' });
+    errors.push({
+      code: 'NO_LANDMARKS',
+      message: 'Station graph must define at least one landmark.',
+    });
   }
 
   // Validate node uniqueness, floor existence, and SVG viewBox bounds
@@ -25,7 +31,10 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
     seenNodes.add(node.id);
     const floor = floorMap.get(node.level);
     if (!floor) {
-      errors.push({ code: 'UNKNOWN_NODE_FLOOR', message: `Node "${node.id}" references unknown floor "${node.level}".` });
+      errors.push({
+        code: 'UNKNOWN_NODE_FLOOR',
+        message: `Node "${node.id}" references unknown floor "${node.level}".`,
+      });
       continue;
     }
     const [w, h] = floor.viewBox;
@@ -42,13 +51,22 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
     const fromNode = nodeMap.get(edge.from);
     const toNode = nodeMap.get(edge.to);
     if (!fromNode) {
-      errors.push({ code: 'MISSING_EDGE_FROM', message: `Edge references unknown "from" node "${edge.from}".` });
+      errors.push({
+        code: 'MISSING_EDGE_FROM',
+        message: `Edge references unknown "from" node "${edge.from}".`,
+      });
     }
     if (!toNode) {
-      errors.push({ code: 'MISSING_EDGE_TO', message: `Edge references unknown "to" node "${edge.to}".` });
+      errors.push({
+        code: 'MISSING_EDGE_TO',
+        message: `Edge references unknown "to" node "${edge.to}".`,
+      });
     }
     if (edge.cost <= 0) {
-      errors.push({ code: 'INVALID_EDGE_COST', message: `Edge "${edge.from} -> ${edge.to}" must have positive cost.` });
+      errors.push({
+        code: 'INVALID_EDGE_COST',
+        message: `Edge "${edge.from} -> ${edge.to}" must have positive cost.`,
+      });
     }
     if (fromNode && toNode && fromNode.level !== toNode.level) {
       if (edge.mode === 'walk') {
@@ -77,7 +95,10 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
     seenLandmarks.add(lm.id);
     const node = nodeMap.get(lm.nodeId);
     if (!node) {
-      errors.push({ code: 'MISSING_LANDMARK_NODE', message: `Landmark "${lm.id}" references missing node "${lm.nodeId}".` });
+      errors.push({
+        code: 'MISSING_LANDMARK_NODE',
+        message: `Landmark "${lm.id}" references missing node "${lm.nodeId}".`,
+      });
     } else if (node.level !== lm.level) {
       errors.push({
         code: 'LANDMARK_LEVEL_MISMATCH',
@@ -89,7 +110,10 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
   // Validate destinations reference valid goal nodes
   for (const dest of graph.destinations) {
     if (!dest.goalNodeIds.length) {
-      errors.push({ code: 'NO_GOAL_NODES', message: `Destination "${dest.id}" has no goalNodeIds.` });
+      errors.push({
+        code: 'NO_GOAL_NODES',
+        message: `Destination "${dest.id}" has no goalNodeIds.`,
+      });
     }
     for (const goalId of dest.goalNodeIds) {
       if (!nodeMap.has(goalId)) {
@@ -108,7 +132,10 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
         try {
           const computed = computeGraphRoute(graph, lm.id, dest.id, liftFirst, 'en');
           if (computed.route.steps.length === 0) {
-            errors.push({ code: 'EMPTY_STEPS', message: `Empty steps for ${lm.id} -> ${dest.id} (liftFirst=${liftFirst}).` });
+            errors.push({
+              code: 'EMPTY_STEPS',
+              message: `Empty steps for ${lm.id} -> ${dest.id} (liftFirst=${liftFirst}).`,
+            });
           }
           if (computed.route.steps.length !== computed.mapSteps.length) {
             errors.push({
@@ -126,7 +153,11 @@ export function validateStationGraph(graph: StationGraph): GraphValidationError[
           for (let i = 1; i < computed.mapSteps.length; i++) {
             const prevRank = floorMap.get(computed.mapSteps[i - 1].level as LevelId)?.rank;
             const curRank = floorMap.get(computed.mapSteps[i].level as LevelId)?.rank;
-            if (prevRank !== undefined && curRank !== undefined && Math.abs(prevRank - curRank) !== 1) {
+            if (
+              prevRank !== undefined &&
+              curRank !== undefined &&
+              Math.abs(prevRank - curRank) !== 1
+            ) {
               errors.push({
                 code: 'MAP_STEP_FLOOR_SKIP',
                 message: `Route ${lm.id} -> ${dest.id} skips floor between ${computed.mapSteps[i - 1].level} and ${computed.mapSteps[i].level}.`,
