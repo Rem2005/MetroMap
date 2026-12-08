@@ -35,6 +35,19 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,json,svg,webmanifest}'],
         navigateFallback: '/index.html',
+        runtimeCaching: [
+          {
+            urlPattern: /^\/maps\/.*\.svg$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'station-floor-svgs-v1',
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+            },
+          },
+        ],
       },
     }),
   ],

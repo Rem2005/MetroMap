@@ -1,6 +1,14 @@
+import {
+  DEFAULT_WORLD_DEPTH_METERS,
+  DEFAULT_WORLD_WIDTH_METERS,
+  getGraphFloorTransition,
+  getStationGraph,
+  hasStation,
+  svgToWorldXZ as sharedSvgToWorldXZ,
+} from '@metromap/shared';
 import type { Language } from '../utils/offline';
 
-export type StationId = 'district-court';
+export type StationId = string;
 
 export type FeatureCategory =
   'platform' | 'train' | 'stairs' | 'escalator' | 'lift' | 'ticket' | 'gate' | 'door' | 'entry';
@@ -102,29 +110,33 @@ export interface StationScene3D {
   features: StationFeature3D[];
 }
 
-export const FLOOR_WORLD_WIDTH = 20;
-export const FLOOR_WORLD_DEPTH = 12.6;
-
-const SVG_VIEWBOX_BY_LEVEL: Record<string, { w: number; h: number }> = {
-  L2: { w: 1218, h: 329 },
-  L1: { w: 1303, h: 334 },
-  G: { w: 1241, h: 795 },
-  B1: { w: 1355, h: 685 },
-  B2: { w: 1291, h: 414 },
-};
+export const FLOOR_WORLD_WIDTH = DEFAULT_WORLD_WIDTH_METERS;
+export const FLOOR_WORLD_DEPTH = DEFAULT_WORLD_DEPTH_METERS;
 
 /**
- * Maps V2 2D SVG map coordinates per floor viewBox into 3D floor coordinates
- * matching the 20 x 12.6 floor slab texture 1:1.
+ * Maps 2D SVG coordinates per floor into 3D world space using the station graph's
+ * FloorSpec.viewBox and FloorSpec.worldBounds as the single coordinate source of truth.
  */
-export function svgToWorldXZ(sx: number, sy: number, level = 'G'): Point2D {
-  const vb = SVG_VIEWBOX_BY_LEVEL[level] ?? { w: 1241, h: 795 };
-  const nx = sx / vb.w - 0.5;
-  const nz = sy / vb.h - 0.5;
-  return {
-    x: nx * FLOOR_WORLD_WIDTH,
-    z: nz * FLOOR_WORLD_DEPTH,
-  };
+export function svgToWorldXZ(
+  sx: number,
+  sy: number,
+  level = 'G',
+  station = 'district-court',
+): Point2D {
+  const targetStation = hasStation(station) ? station : 'district-court';
+  const graph = getStationGraph(targetStation);
+  const floor = graph.floors.find((f) => f.level === level);
+  if (floor) {
+    return sharedSvgToWorldXZ(sx, sy, floor);
+  }
+  return sharedSvgToWorldXZ(sx, sy, {
+    viewBox: [1241, 795],
+    worldBounds: {
+      widthMeters: FLOOR_WORLD_WIDTH,
+      depthMeters: FLOOR_WORLD_DEPTH,
+      elevationMeters: 0,
+    },
+  });
 }
 
 function makeGateRow(
@@ -580,22 +592,17 @@ const DC_FEATURES: StationFeature3D[] = [
     level: 'L1',
     category: 'gate',
     filterGroup: 'ticket',
-    labelPoint: { x: 8.88, y: 5.4, z: -0.26 },
-    name: { en: 'L1 Fare Gates (East)', mr: 'L1 टर्नस्टाइल (पूर्व)', hi: 'L1 टर्नस्टाइल (पूर्व)' },
+    labelPoint: { x: -7.18, y: 5.4, z: -0.26 },
+    name: { en: 'L1 Fare Gates (West)', mr: 'L1 टर्नस्टाइल (पश्चिम)', hi: 'L1 टर्नस्टाइल (पश्चिम)' },
     description: {
-      en: 'East fare gate rows at [1230, 160] on Level L1.',
-      mr: 'L1 मजल्याच्या पूर्व बाजूची तिकीट गेट रांग.',
-      hi: 'L1 तल के पूर्वी छोर की टिकट गेट कतार।',
+      en: 'West fare gate bank at [184, 160] separating the skywalk entry from Level L1.',
+      mr: 'L1 मजल्यावरील पश्चिम बाजूची तिकीट गेट रांग [184, 160].',
+      hi: 'L1 तल के पश्चिमी छोर की टिकट गेट कतार [184, 160]।',
     },
     badge: 'GATES',
     accentColor: '#B44591',
     landmarkId: 'ticket-l1',
-    parts: [
-      ...makeGateRow(8.88, 4.0, -2.0, 4, 0.34, 'z', '#B44591', '#B44591'),
-      ...makeGateRow(8.88, 4.0, -0.26, 4, 0.34, 'z', '#B44591', '#B44591'),
-      ...makeGateRow(8.88, 4.0, 1.6, 4, 0.34, 'z', '#B44591', '#B44591'),
-      ...makeGateRow(-7.2, 4.0, 0, 5, 0.5, 'z', '#475569', '#64BBE8'),
-    ],
+    parts: [...makeGateRow(-7.18, 4.0, 0, 5, 0.5, 'z', '#475569', '#64BBE8')],
   },
   {
     id: 'dc-l1-lifts',
@@ -603,10 +610,14 @@ const DC_FEATURES: StationFeature3D[] = [
     level: 'L1',
     category: 'lift',
     filterGroup: 'lift',
-    labelPoint: { x: 3.58, y: 5.8, z: -0.26 },
-    name: { en: 'L1 Lifts (Upper & Lower)', mr: 'L1 लिफ्ट (वर व खाली)', hi: 'L1 लिफ़्ट (ऊपर व नीचे)' },
+    labelPoint: { x: 3.35, y: 5.8, z: -5.51 },
+    name: {
+      en: 'L1 Lifts (North & South)',
+      mr: 'L1 लिफ्ट (उत्तर व दक्षिण)',
+      hi: 'L1 लिफ़्ट (उत्तर व दक्षिण)',
+    },
     description: {
-      en: 'L1 lifts at [885, 160] and [885, 270] connecting L1 to Street (G) and Aqua Platforms (L2).',
+      en: 'L1 north lift [870, 21] and south lift [908, 310] connecting L1 to Street (G) and Aqua Platforms (L2).',
       mr: 'G (रस्ता) आणि L2 (अक्वा प्लॅटफॉर्म) शी जोडणाऱ्या L1 लिफ्ट.',
       hi: 'G (सड़क) और L2 (अक्वा प्लेटफ़ॉर्म) से जोड़ने वाली L1 लिफ़्ट।',
     },
@@ -617,7 +628,7 @@ const DC_FEATURES: StationFeature3D[] = [
     parts: [
       {
         type: 'box',
-        center: { x: 3.58, y: 5.5, z: -0.26 },
+        center: { x: 3.35, y: 5.5, z: -5.51 },
         size: { x: 1.4, y: 3.0, z: 1.2 },
         color: '#64BBE8',
         opacity: 0.36,
@@ -626,7 +637,7 @@ const DC_FEATURES: StationFeature3D[] = [
       },
       {
         type: 'door',
-        center: { x: 2.86, y: 4.85, z: -0.26 },
+        center: { x: 2.63, y: 4.85, z: -5.51 },
         width: 0.14,
         height: 1.5,
         depth: 1.0,
@@ -636,7 +647,7 @@ const DC_FEATURES: StationFeature3D[] = [
       },
       {
         type: 'box',
-        center: { x: 3.58, y: 5.5, z: 3.89 },
+        center: { x: 3.94, y: 5.5, z: 5.39 },
         size: { x: 1.4, y: 3.0, z: 1.2 },
         color: '#64BBE8',
         opacity: 0.36,
@@ -645,7 +656,7 @@ const DC_FEATURES: StationFeature3D[] = [
       },
       {
         type: 'door',
-        center: { x: 2.86, y: 4.85, z: 3.89 },
+        center: { x: 3.22, y: 4.85, z: 5.39 },
         width: 0.14,
         height: 1.5,
         depth: 1.0,
@@ -1255,14 +1266,14 @@ const DC_FEATURES: StationFeature3D[] = [
     level: 'B2',
     category: 'lift',
     filterGroup: 'lift',
-    labelPoint: { x: -6.9, y: -5.6, z: -0.21 },
+    labelPoint: { x: -5.97, y: -5.6, z: -0.21 },
     name: {
       en: 'B2 Dual Lift Banks (Left & Right)',
       mr: 'B2 दुहेरी लिफ्ट बँक (डावी व उजवी)',
       hi: 'B2 दोहरे लिफ़्ट बैंक (बाएँ व दाएँ)',
     },
     description: {
-      en: 'West lift bank at [200, 200] and East lift bank at [1030, 200] connecting B2 to B1.',
+      en: 'West lift bank at [260, 200] and East lift bank at [1030, 200] connecting B2 to B1.',
       mr: 'डावी व उजवी लिफ्ट बँक जी B2 ला B1 शी जोडते.',
       hi: 'बायाँ व दायाँ लिफ़्ट बैंक जो B2 को B1 से जोड़ता है।',
     },
@@ -1273,7 +1284,7 @@ const DC_FEATURES: StationFeature3D[] = [
     parts: [
       {
         type: 'box',
-        center: { x: -6.9, y: -6.2, z: -1.1 },
+        center: { x: -5.97, y: -6.2, z: -1.1 },
         size: { x: 1.2, y: 3.1, z: 1.2 },
         color: '#64BBE8',
         opacity: 0.36,
@@ -1282,7 +1293,7 @@ const DC_FEATURES: StationFeature3D[] = [
       },
       {
         type: 'box',
-        center: { x: -6.9, y: -6.2, z: 0.7 },
+        center: { x: -5.97, y: -6.2, z: 0.7 },
         size: { x: 1.2, y: 3.1, z: 1.2 },
         color: '#64BBE8',
         opacity: 0.36,
@@ -1291,7 +1302,7 @@ const DC_FEATURES: StationFeature3D[] = [
       },
       {
         type: 'door',
-        center: { x: -6.25, y: -6.75, z: -0.21 },
+        center: { x: -5.32, y: -6.75, z: -0.21 },
         width: 0.14,
         height: 1.45,
         depth: 1.9,
@@ -1393,7 +1404,7 @@ const DC_FEATURES: StationFeature3D[] = [
   },
 ];
 
-export const STATION_MODELS_3D: Record<StationId, StationScene3D> = {
+export const STATION_MODELS_3D: Record<string, StationScene3D> = {
   'district-court': {
     station: 'district-court',
     floors: DC_FLOORS,
@@ -1401,80 +1412,27 @@ export const STATION_MODELS_3D: Record<StationId, StationScene3D> = {
   },
 };
 
-export function getStationScene3D(_station: string): StationScene3D {
-  return STATION_MODELS_3D['district-court'];
+export function getStationScene3D(station: string): StationScene3D | null {
+  return STATION_MODELS_3D[station] ?? null;
 }
 
 /**
- * Returns exact 3D entry/exit waypoints along the matching escalator, stair, or lift shaft
- * in V2 coordinates when a route transitions between two levels (B2 <-> B1 <-> G <-> L1 <-> L2).
+ * Derives 3D vertical transition entry/exit waypoints directly from StationGraph edges
+ * and shared floor worldBounds coordinates so 2D and 3D routes share one source of truth.
  */
 export function getFloorTransition3D(
-  _station: string,
+  station: string,
   fromLevel: string,
   toLevel: string,
   liftFirst: boolean,
-): { from: Vec3; to: Vec3 } {
-  const scene = STATION_MODELS_3D['district-court'];
-  const yOf = (lvl: string) => (scene.floors.find((f) => f.level === lvl)?.y ?? 0) + 0.45;
-  const fromY = yOf(fromLevel);
-  const toY = yOf(toLevel);
-
-  const pair = [fromLevel, toLevel].sort().join('-');
-
-  if (pair === 'G-L1') {
-    if (liftFirst) {
-      // lift-g [296, 488] <-> lift-l1 [885, 160]
-      return fromLevel === 'G'
-        ? { from: { x: -5.23, y: fromY, z: 1.43 }, to: { x: 3.58, y: toY, z: -0.26 } }
-        : { from: { x: 3.58, y: fromY, z: -0.26 }, to: { x: -5.23, y: toY, z: 1.43 } };
-    }
-    // escalator-g-up [820, 340] <-> escalator-l1-mid [700, 50]
-    return fromLevel === 'G'
-      ? { from: { x: 3.22, y: fromY, z: -0.91 }, to: { x: 0.74, y: toY, z: -4.41 } }
-      : { from: { x: 0.74, y: fromY, z: -4.41 }, to: { x: 3.22, y: toY, z: -0.91 } };
-  }
-
-  if (pair === 'L1-L2') {
-    if (liftFirst) {
-      // lift-l1 [885, 160] <-> lift-l2-top [660, 20]
-      return fromLevel === 'L1'
-        ? { from: { x: 3.58, y: fromY, z: -0.26 }, to: { x: 0.84, y: toY, z: -5.53 } }
-        : { from: { x: 0.84, y: fromY, z: -5.53 }, to: { x: 3.58, y: toY, z: -0.26 } };
-    }
-    // escalator-l1-left/right <-> escalator-l2-top
-    return fromLevel === 'L1'
-      ? { from: { x: 6.58, y: fromY, z: -4.41 }, to: { x: -5.4, y: toY, z: -4.0 } }
-      : { from: { x: -5.4, y: fromY, z: -4.0 }, to: { x: 6.58, y: toY, z: -4.41 } };
-  }
-
-  if (pair === 'B1-G') {
-    if (liftFirst) {
-      // lift-g [296, 488] <-> lift-b1 [950, 250]
-      return fromLevel === 'G'
-        ? { from: { x: -5.23, y: fromY, z: 1.43 }, to: { x: 4.02, y: toY, z: -1.7 } }
-        : { from: { x: 4.02, y: fromY, z: -1.7 }, to: { x: -5.23, y: toY, z: 1.43 } };
-    }
-    // escalator-g-down [860, 495] <-> escalator-b1-up [900, 200]
-    return fromLevel === 'G'
-      ? { from: { x: 3.86, y: fromY, z: 1.55 }, to: { x: 3.28, y: toY, z: -2.62 } }
-      : { from: { x: 3.28, y: fromY, z: -2.62 }, to: { x: 3.86, y: toY, z: 1.55 } };
-  }
-
-  if (pair === 'B1-B2') {
-    if (liftFirst) {
-      // lift-b1 [950, 250] <-> lift-b2-left [200, 200]
-      return fromLevel === 'B1'
-        ? { from: { x: 4.02, y: fromY, z: -1.7 }, to: { x: -6.9, y: toY, z: -0.21 } }
-        : { from: { x: -6.9, y: fromY, z: -0.21 }, to: { x: 4.02, y: toY, z: -1.7 } };
-    }
-    // escalator-b1-up [900, 200] <-> escalator-b2-right [850, 200]
-    return fromLevel === 'B1'
-      ? { from: { x: 3.28, y: fromY, z: -2.62 }, to: { x: 3.17, y: toY, z: -0.21 } }
-      : { from: { x: 3.17, y: fromY, z: -0.21 }, to: { x: 3.28, y: toY, z: -2.62 } };
-  }
-
-  return fromLevel === 'G'
-    ? { from: { x: -5.23, y: fromY, z: 1.43 }, to: { x: 4.02, y: toY, z: -1.7 } }
-    : { from: { x: 4.02, y: fromY, z: -1.7 }, to: { x: -5.23, y: toY, z: 1.43 } };
+): { from: Vec3; to: Vec3 } | null {
+  if (!hasStation(station)) return null;
+  const transition = getGraphFloorTransition(
+    getStationGraph(station),
+    fromLevel,
+    toLevel,
+    liftFirst,
+  );
+  if (!transition) return null;
+  return { from: transition.from, to: transition.to };
 }

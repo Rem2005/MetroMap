@@ -1,5 +1,10 @@
 import { GoogleGenAI, Type, type Schema } from '@google/genai';
-import { districtCourtGraph, type AiLocalizationResult, type Language } from '@metromap/shared';
+import {
+  getStationGraph,
+  type AiLocalizationResult,
+  type Language,
+  type StationGraph,
+} from '@metromap/shared';
 import {
   parseLocalizationJson,
   type LocalizeParams,
@@ -12,72 +17,80 @@ const languageNames: Record<Language, string> = {
   hi: 'Hindi',
 };
 
-const landmarkIds = districtCourtGraph.landmarks.map((lm) => lm.id);
-const landmarkCatalog = districtCourtGraph.landmarks
-  .map((lm) => `- ${lm.id} (${lm.level}, ${lm.category}): ${lm.label.en}`)
-  .join('\n');
+function buildLocalizationSchema(graph: StationGraph): Schema {
+  const landmarkIds = graph.landmarks.map((lm) => lm.id);
+  const floorLevels = graph.floors.map((floor) => floor.level);
 
-const LOCALIZATION_SCHEMA: Schema = {
-  type: Type.OBJECT,
-  properties: {
-    detectedStation: {
-      type: Type.STRING,
-      enum: ['district-court'],
+  return {
+    type: Type.OBJECT,
+    properties: {
+      detectedStation: {
+        type: Type.STRING,
+        enum: [graph.station.id],
+      },
+      detectedLevel: {
+        type: Type.STRING,
+        enum: floorLevels,
+      },
+      matchedLandmarkId: {
+        type: Type.STRING,
+        enum: landmarkIds,
+        nullable: true,
+      },
+      confidence: {
+        type: Type.NUMBER,
+      },
+      plainLanguageLocation: {
+        type: Type.STRING,
+      },
+      warning: {
+        type: Type.STRING,
+        nullable: true,
+      },
+      feederTip: {
+        type: Type.STRING,
+        nullable: true,
+      },
     },
-    detectedLevel: {
-      type: Type.STRING,
-      enum: ['L2', 'L1', 'G', 'B1', 'B2'],
-    },
-    matchedLandmarkId: {
-      type: Type.STRING,
-      enum: landmarkIds,
-      nullable: true,
-    },
-    confidence: {
-      type: Type.NUMBER,
-    },
-    plainLanguageLocation: {
-      type: Type.STRING,
-    },
-    warning: {
-      type: Type.STRING,
-      nullable: true,
-    },
-    feederTip: {
-      type: Type.STRING,
-      nullable: true,
-    },
-  },
-  required: [
-    'detectedStation',
-    'detectedLevel',
-    'matchedLandmarkId',
-    'confidence',
-    'plainLanguageLocation',
-    'warning',
-    'feederTip',
-  ],
-};
+    required: [
+      'detectedStation',
+      'detectedLevel',
+      'matchedLandmarkId',
+      'confidence',
+      'plainLanguageLocation',
+      'warning',
+      'feederTip',
+    ],
+  };
+}
 
-const SYSTEM_PROMPT = `You are MetroMap's visual and text localization assistant for Pune Metro's District Court interchange.
-Your ONLY job is to identify where the user currently is inside District Court station (which level and which closest landmark).
+function buildSystemPrompt(graph: StationGraph): string {
+  const stationName = graph.station.label.en;
+  const floorList = [...graph.floors]
+    .sort((a, b) => b.rank - a.rank)
+    .map((floor) => `- ${floor.level}: ${floor.plainName.en}`)
+    .join('\n');
+  const landmarkCatalog = graph.landmarks
+    .map((lm) => `- ${lm.id} (${lm.level}, ${lm.category}): ${lm.label.en}`)
+    .join('\n');
+  const destinationNames = graph.destinations.map((d) => d.label.en).join(', ');
+
+  return `You are MetroMap's visual and text localization assistant for ${stationName} metro station.
+Your ONLY job is to identify where the user currently is inside ${stationName} station (which level and which closest landmark).
 NEVER generate navigation routes, turn-by-turn steps, or route IDs.
 
 Valid levels:
-- L2: Elevated Aqua Line platforms (Ramwadi / Vanaz)
-- L1: Upper interchange concourse (1 floor above street)
-- G: Street level (Entry/Exit gates, ticket/enquiry desk)
-- B1: Lower transfer concourse (1 floor below street)
-- B2: Underground Purple Line island platform (Swargate / PCMC)
+${floorList}
 
 Valid landmarks (matchedLandmarkId MUST be one of these IDs or null if uncertain):
 ${landmarkCatalog}
 
 Rules:
-- Interpret signboards, lift panels (M3, C, P, L2, L1, G, B1, B2), platform signs, or user descriptions.
+- Interpret signboards, lift panels, platform signs, or user descriptions.
 - Set confidence between 0.0 and 1.0 (use < 0.4 when blurry, unclear, or ambiguous).
 - Never use jargon like "mezzanine" or "concourse" in plainLanguageLocation; keep it short (under 20 words) in the requested language.
-- Set warning and feederTip to null unless the user asks about a line or destination outside Purple Line (Swargate, PCMC), Aqua Line (Vanaz, Ramwadi), or District Court Entry/Exit Gates.`;
+- Set warning and feederTip to null unless the user asks about a destination outside: ${destinationNames}.`;
+}
 
 export class GeminiVisionLocalizer implements VisionLocalizer {
   private readonly ai: GoogleGenAI | null;
@@ -97,6 +110,7 @@ export class GeminiVisionLocalizer implements VisionLocalizer {
       throw new Error('GEMINI_API_KEY is not configured');
     }
 
+    const graph = params.graph ?? getStationGraph(params.stationId ?? 'district-court');
     const userPrompt = params.query
       ? `Identify my current floor and closest landmark from this description or photo: ${params.query}`
       : 'Identify my current floor and closest landmark from this station photo.';
@@ -122,9 +136,9 @@ export class GeminiVisionLocalizer implements VisionLocalizer {
         },
       ],
       config: {
-        systemInstruction: `${SYSTEM_PROMPT}\nWrite plainLanguageLocation, warning, and feederTip in ${languageNames[params.language]}.`,
+        systemInstruction: `${buildSystemPrompt(graph)}\nWrite plainLanguageLocation, warning, and feederTip in ${languageNames[params.language]}.`,
         responseMimeType: 'application/json',
-        responseSchema: LOCALIZATION_SCHEMA,
+        responseSchema: buildLocalizationSchema(graph),
         temperature: 0.1,
         abortSignal: params.signal,
       },

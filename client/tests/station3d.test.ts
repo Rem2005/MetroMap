@@ -9,7 +9,7 @@ import {
 import { DEFAULT_CAM, type RenderSceneParams } from '../src/features/station3d/types';
 
 function makeParams(overrides: Partial<RenderSceneParams> = {}): RenderSceneParams {
-  const scene = getStationScene3D('district-court');
+  const scene = getStationScene3D('district-court')!;
   return {
     scene,
     station: 'district-court',

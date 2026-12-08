@@ -53,7 +53,11 @@ export default function IsometricStation3D({
   onSelectLandmark,
 }: Props) {
   const s = strings(language);
-  const scene = useMemo(() => getStationScene3D(station), [station]);
+  const rawScene = useMemo(() => getStationScene3D(station), [station]);
+  const scene = useMemo(
+    () => rawScene ?? { station, floors: [], features: [] },
+    [rawScene, station],
+  );
 
   const [isolateFloor, setIsolateFloor] = useState(false);
   const [showTags, setShowTags] = useState(false);
@@ -138,8 +142,9 @@ export default function IsometricStation3D({
     scheduleRenderRef.current();
   }, []);
 
-  // Preload exact V2 2D SVG floor maps and invalidate render as each finishes loading
+  // Preload 2D SVG floor maps (from station graph if configured) and invalidate render
   useEffect(() => {
+    if (!rawScene) return;
     const imgs: Record<string, HTMLImageElement> = {};
     for (const floor of scene.floors) {
       const img = new Image();
@@ -149,7 +154,7 @@ export default function IsometricStation3D({
     }
     floorImagesRef.current = imgs;
     triggerRender();
-  }, [station, scene, triggerRender]);
+  }, [station, rawScene, scene, triggerRender]);
 
   // Smoothly focus camera vertically around selected level
   useEffect(() => {
@@ -779,6 +784,14 @@ export default function IsometricStation3D({
       )}
     </div>
   );
+
+  if (!rawScene) {
+    return (
+      <div className="rounded-xl border border-edge bg-surface p-6 text-center text-sm text-slate-600">
+        3D station preview is not available for this station yet. Switch to 2D Floor view.
+      </div>
+    );
+  }
 
   if (expanded) {
     return (

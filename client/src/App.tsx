@@ -6,12 +6,13 @@ import VoiceButton from './components/VoiceButton';
 import { useNavigation } from './hooks/useNavigation';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
-  destinationList,
+  destinationsFor,
   labelFor,
   landmarkLabel,
   landmarkLine,
-  landmarkList,
-  stationList,
+  landmarksFor,
+  levelsFor,
+  stationsList,
   type Language,
 } from './utils/offline';
 import { strings } from './utils/i18n';
@@ -27,6 +28,10 @@ function App() {
   const online = useOnlineStatus();
   const nav = useNavigation();
   const s = strings(nav.language);
+  const stations = stationsList();
+  const destinations = destinationsFor(nav.station);
+  const landmarks = landmarksFor(nav.station);
+  const floors = levelsFor(nav.station);
 
   return (
     <main className="min-h-screen bg-surface text-ink">
@@ -55,9 +60,9 @@ function App() {
             onChange={(event) => nav.setStation(event.target.value)}
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {stationList.map((item) => (
+            {stations.map((item) => (
               <option key={item.id} value={item.id}>
-                {labelFor(item.id, nav.language)}
+                {labelFor(item.id, nav.language, nav.station)}
               </option>
             ))}
           </select>
@@ -70,9 +75,9 @@ function App() {
             onChange={(event) => nav.setDestination(event.target.value)}
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {destinationList.map((item) => (
+            {destinations.map((item) => (
               <option key={item.id} value={item.id}>
-                {labelFor(item.id, nav.language)}
+                {labelFor(item.id, nav.language, nav.station)}
               </option>
             ))}
           </select>
@@ -119,7 +124,7 @@ function App() {
           <h2 className="text-lg font-semibold text-ink">{s.inFront}</h2>
           <p className="mt-1 text-sm text-slate-600">{s.inFrontHint}</p>
           <div className="mt-3 flex gap-2 overflow-x-auto" role="group" aria-label={s.chooseFloor}>
-            {['G', 'L1', 'L2', 'B1', 'B2'].map((floor) => (
+            {floors.map((floor) => (
               <button
                 key={floor}
                 type="button"
@@ -142,7 +147,7 @@ function App() {
               ['stairs', s.catStairs],
             ] as const
           ).map(([category, heading]) => {
-            const items = landmarkList.filter(
+            const items = landmarks.filter(
               (item) => item.level === nav.pickFloor && item.category === category,
             );
             if (!items.length) return null;
@@ -168,9 +173,9 @@ function App() {
                       >
                         <span
                           aria-hidden="true"
-                          className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-white' : (LINE_COLORS[landmarkLine(item.id)] ?? 'bg-slate-400')}`}
+                          className={`h-2 w-2 shrink-0 rounded-full ${active ? 'bg-white' : (LINE_COLORS[landmarkLine(item.id, nav.station)] ?? 'bg-slate-400')}`}
                         />
-                        {landmarkLabel(item.id, nav.language)}
+                        {landmarkLabel(item.id, nav.language, nav.station)}
                       </button>
                     );
                   })}
@@ -234,7 +239,10 @@ function App() {
             >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xl font-bold text-brand">
-                  {s.routeTo.replace('{place}', labelFor(nav.routeDestination, nav.language))}
+                  {s.routeTo.replace(
+                    '{place}',
+                    labelFor(nav.routeDestination, nav.language, nav.station),
+                  )}
                 </h2>
                 <span className="text-xs font-semibold text-slate-500">
                   {nav.source === 'ai'

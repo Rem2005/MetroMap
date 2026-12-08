@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { levelsFor, type Language, type MapStep } from '../utils/offline';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getStationScene3D } from '../data/stationModels3d';
+import { floorSvgAssetFor, levelsFor, type Language, type MapStep } from '../utils/offline';
 import { strings } from '../utils/i18n';
 import ErrorBoundary from './ErrorBoundary';
 import IsometricStation3D from './IsometricStation3D';
@@ -46,14 +47,16 @@ export default function MapViewer({
   });
   const [viewBox, setViewBox] = useState({ width: 4, height: 3 });
   const [zoom, setZoom] = useState(1);
+  const has3dModel = useMemo(() => getStationScene3D(station) !== null, [station]);
+  const effectiveViewMode = has3dModel ? viewMode : '2d';
   const mapRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const s = strings(language);
-  const url = `/maps/${station}-${level.toLowerCase()}.svg`;
+  const url = floorSvgAssetFor(station, level);
   const svg = svgEntry.url === url ? svgEntry.markup : '';
 
   useEffect(() => {
-    if (viewMode !== '2d') return;
+    if (effectiveViewMode !== '2d') return;
     let mounted = true;
     fetch(url)
       .then((response) => response.text())
@@ -69,11 +72,11 @@ export default function MapViewer({
     return () => {
       mounted = false;
     };
-  }, [url, viewMode]);
+  }, [url, effectiveViewMode]);
 
   // Step 1 is drawn from the user's pin; later floors use the preset route path.
   useEffect(() => {
-    if (viewMode !== '2d') return;
+    if (effectiveViewMode !== '2d') return;
     const root = mapRef.current;
     if (!root) return;
     root.querySelector('#path-start')?.remove();
@@ -97,21 +100,21 @@ export default function MapViewer({
       return;
     }
     root.querySelector(`#${step?.pathId ?? `path-${routeId}`}`)?.classList.add('active');
-  }, [svg, routeId, step, viewMode]);
+  }, [svg, routeId, step, effectiveViewMode]);
 
   const showPin = Boolean(hasRoute && step && step.level === level);
   const aspect = `${viewBox.width} / ${viewBox.height}`;
 
   // Keep the pin in view when the map is zoomed.
   useEffect(() => {
-    if (viewMode !== '2d') return;
+    if (effectiveViewMode !== '2d') return;
     const scroller = scrollerRef.current;
     if (!scroller || zoom === 1 || !showPin || !step) return;
     scroller.scrollLeft =
       (step.pin[0] / viewBox.width) * scroller.scrollWidth - scroller.clientWidth / 2;
     scroller.scrollTop =
       (step.pin[1] / viewBox.height) * scroller.scrollHeight - scroller.clientHeight / 2;
-  }, [zoom, showPin, step, viewBox, viewMode]);
+  }, [zoom, showPin, step, viewBox, effectiveViewMode]);
 
   return (
     <section
@@ -121,7 +124,7 @@ export default function MapViewer({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold text-brand">
-            {viewMode === '3d' ? s.view3d : s.floorMap} — {level}
+            {effectiveViewMode === '3d' ? s.view3d : s.floorMap} — {level}
           </h2>
           {hasRoute && (
             <span className="text-xs font-semibold text-slate-500">
@@ -132,32 +135,38 @@ export default function MapViewer({
           )}
         </div>
 
-        <div
-          role="group"
-          aria-label="Map view mode"
-          className="inline-flex rounded-xl border border-edge bg-surface p-0.5"
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode('2d')}
-            aria-pressed={viewMode === '2d'}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
-              viewMode === '2d' ? 'bg-brand text-white shadow-sm' : 'text-slate-600 hover:text-ink'
-            }`}
+        {has3dModel && (
+          <div
+            role="group"
+            aria-label="Map view mode"
+            className="inline-flex rounded-xl border border-edge bg-surface p-0.5"
           >
-            {s.view2d}
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode('3d')}
-            aria-pressed={viewMode === '3d'}
-            className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
-              viewMode === '3d' ? 'bg-brand text-white shadow-sm' : 'text-slate-600 hover:text-ink'
-            }`}
-          >
-            {s.view3d}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setViewMode('2d')}
+              aria-pressed={effectiveViewMode === '2d'}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
+                effectiveViewMode === '2d'
+                  ? 'bg-brand text-white shadow-sm'
+                  : 'text-slate-600 hover:text-ink'
+              }`}
+            >
+              {s.view2d}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('3d')}
+              aria-pressed={effectiveViewMode === '3d'}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
+                effectiveViewMode === '3d'
+                  ? 'bg-brand text-white shadow-sm'
+                  : 'text-slate-600 hover:text-ink'
+              }`}
+            >
+              {s.view3d}
+            </button>
+          </div>
+        )}
       </div>
 
       <div role="tablist" aria-label={s.chooseFloor} className="mt-3 flex gap-2 overflow-x-auto">
@@ -177,7 +186,7 @@ export default function MapViewer({
         ))}
       </div>
 
-      {viewMode === '3d' ? (
+      {effectiveViewMode === '3d' ? (
         <div className="mt-3">
           <ErrorBoundary
             fallbackTitle="3D Map unavailable"

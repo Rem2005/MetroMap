@@ -1,7 +1,9 @@
 import {
   computeGraphRoute,
-  districtCourtGraph,
+  getStationGraph,
   resolveAiLocalization,
+  UnknownStationError,
+  UnreachableRouteError,
   type AiLocalizationResult,
   type DestinationId,
   type Language,
@@ -15,6 +17,7 @@ export interface RouteCache {
 }
 
 export interface NavigateInput {
+  stationId?: string;
   imageBase64?: string;
   imageMimeType?: string;
   query?: string;
@@ -51,8 +54,19 @@ export class NavigationService {
       throw new NavigationServiceError(503, 'GEMINI_API_KEY is not configured');
     }
 
+    const stationId = input.stationId ?? 'district-court';
+    let graph;
+    try {
+      graph = getStationGraph(stationId);
+    } catch (error) {
+      if (error instanceof UnknownStationError) {
+        throw new NavigationServiceError(400, error.message, error);
+      }
+      throw error;
+    }
+
     const normalizedQuery = (input.query ?? '').trim();
-    const cacheKey = `${input.language}:${input.destination}:${input.liftFirst}:${input.landmarkId ?? ''}:${normalizedQuery.toLowerCase()}`;
+    const cacheKey = `${stationId}:${input.language}:${input.destination}:${input.liftFirst}:${input.landmarkId ?? ''}:${normalizedQuery.toLowerCase()}`;
 
     let localizationRaw: Partial<AiLocalizationResult> | undefined;
     let fromCache = false;
@@ -70,6 +84,8 @@ export class NavigationService {
       const timer = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
         localizationRaw = await this.localizer.localize({
+          stationId,
+          graph,
           imageBase64: input.imageBase64,
           imageMimeType: input.imageMimeType,
           query: normalizedQuery || undefined,
@@ -91,18 +107,26 @@ export class NavigationService {
 
     const resolved = resolveAiLocalization(
       localizationRaw,
-      districtCourtGraph,
+      graph,
       input.landmarkId,
       input.language,
     );
 
-    const computed = computeGraphRoute(
-      districtCourtGraph,
-      resolved.landmark.id,
-      input.destination,
-      input.liftFirst,
-      input.language,
-    );
+    let computed;
+    try {
+      computed = computeGraphRoute(
+        graph,
+        resolved.landmark.id,
+        input.destination,
+        input.liftFirst,
+        input.language,
+      );
+    } catch (error) {
+      if (error instanceof UnreachableRouteError) {
+        throw new NavigationServiceError(400, error.message, error);
+      }
+      throw error;
+    }
 
     // Deterministic route steps & mapSteps come strictly from the graph router;
     // AI supplies only localization, confidence, and optional feeder/warning context.

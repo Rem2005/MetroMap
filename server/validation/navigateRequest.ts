@@ -1,18 +1,12 @@
-import { districtCourtGraph, type DestinationId, type Language } from '@metromap/shared';
+import { getStationGraph, hasStation, type DestinationId, type Language } from '@metromap/shared';
 import { z } from 'zod';
 
 const MAX_IMAGE_BYTES = 1_500_000; // 1.5 MB decoded image cap (fits inside 2 MB JSON limit)
 const MAX_QUERY_LENGTH = 300;
-const VALID_DESTINATIONS = districtCourtGraph.destinations.map((d) => d.id) as [
-  DestinationId,
-  ...DestinationId[],
-];
-const VALID_LANDMARKS = new Set(districtCourtGraph.landmarks.map((l) => l.id));
 
 const navigateBodySchema = z.object({
-  destination: z.enum(VALID_DESTINATIONS, {
-    message: 'Valid destination is required',
-  }),
+  stationId: z.string().trim().min(1).max(64).optional().default('district-court'),
+  destination: z.string().trim().min(1, 'Valid destination is required').max(64),
   language: z
     .enum(['en', 'mr', 'hi'] as [Language, ...Language[]])
     .optional()
@@ -30,6 +24,7 @@ const navigateBodySchema = z.object({
 export type ValidatedImageMime = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export interface ValidatedNavigateRequest {
+  stationId: string;
   destination: DestinationId;
   language: Language;
   liftFirst: boolean;
@@ -111,8 +106,20 @@ export function validateNavigatePayload(rawBody: unknown): ValidationResult {
     return { ok: false, error: firstIssue?.message ?? 'Invalid request payload' };
   }
 
-  const { destination, language, liftFirst, query, landmarkId, imageBase64 } = parsed.data;
-  if (landmarkId && !VALID_LANDMARKS.has(landmarkId)) {
+  const { stationId, destination, language, liftFirst, query, landmarkId, imageBase64 } =
+    parsed.data;
+  if (!hasStation(stationId)) {
+    return { ok: false, error: 'Unknown stationId' };
+  }
+
+  const graph = getStationGraph(stationId);
+  const validDestinations = new Set(graph.destinations.map((d) => d.id));
+  if (!validDestinations.has(destination)) {
+    return { ok: false, error: 'Valid destination is required' };
+  }
+
+  const validLandmarks = new Set(graph.landmarks.map((l) => l.id));
+  if (landmarkId && !validLandmarks.has(landmarkId)) {
     return { ok: false, error: 'Unknown landmarkId' };
   }
 
@@ -128,6 +135,7 @@ export function validateNavigatePayload(rawBody: unknown): ValidationResult {
   return {
     ok: true,
     data: {
+      stationId,
       destination,
       language,
       liftFirst,

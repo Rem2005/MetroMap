@@ -482,13 +482,13 @@ export function renderStation3DFrame(
     for (let i = 0; i < stationSteps.length; i++) {
       const cur = stationSteps[i];
       const curVisible = visibleLevelSet.has(cur.level);
-      const xz = svgToWorldXZ(cur.pin[0], cur.pin[1], cur.level);
+      const xz = svgToWorldXZ(cur.pin[0], cur.pin[1], cur.level, station);
       const curY = floorYFor(cur.level) + 0.45;
 
       if (curVisible && cur.pathPoints && cur.pathPoints.length > 1) {
         routeSegments.push(
           cur.pathPoints.map(([px, py]) => {
-            const ptXZ = svgToWorldXZ(px, py, cur.level);
+            const ptXZ = svgToWorldXZ(px, py, cur.level, station);
             return { x: ptXZ.x, y: curY, z: ptXZ.z };
           }),
         );
@@ -501,7 +501,7 @@ export function renderStation3DFrame(
       if (!curVisible && !nxtVisible) continue;
 
       const nxtY = floorYFor(nxt.level) + 0.45;
-      const nxtXZ = svgToWorldXZ(nxt.pin[0], nxt.pin[1], nxt.level);
+      const nxtXZ = svgToWorldXZ(nxt.pin[0], nxt.pin[1], nxt.level, station);
 
       if (nxt.level === cur.level) {
         if (!cur.pathPoints || cur.pathPoints.length <= 1) {
@@ -512,6 +512,7 @@ export function renderStation3DFrame(
         }
       } else {
         const trans = getFloorTransition3D(station, cur.level, nxt.level, liftFirst);
+        if (!trans) continue;
         const seg: Vec3[] = [];
         if (curVisible && nxtVisible) {
           seg.push({ x: xz.x, y: curY, z: xz.z });
@@ -569,7 +570,7 @@ export function renderStation3DFrame(
     const stepBadges = stationSteps
       .filter((ms) => visibleLevelSet.has(ms.level))
       .map((ms) => {
-        const xz = svgToWorldXZ(ms.pin[0], ms.pin[1], ms.level);
+        const xz = svgToWorldXZ(ms.pin[0], ms.pin[1], ms.level, station);
         const y = floorYFor(ms.level) + 0.52;
         const sp = projectPoint({ x: xz.x, y, z: xz.z }, cam, cx, cy, scale);
         return { ms, x: sp.x, y: sp.y, isAct: ms.idx === activeStep };
@@ -625,7 +626,7 @@ export function renderStation3DFrame(
     }
   } else if (step && step.station === station && visibleLevelSet.has(step.level) && showTags) {
     const floorY = scene.floors.find((f) => f.level === step.level)?.y ?? 0;
-    const xz = svgToWorldXZ(step.pin[0], step.pin[1], step.level);
+    const xz = svgToWorldXZ(step.pin[0], step.pin[1], step.level, station);
     const sp = projectPoint({ x: xz.x, y: floorY + 0.5, z: xz.z }, cam, cx, cy, scale);
     drawRoundedPill(ctx, sp.x, sp.y - 18, youAreHereLabel, '#1A803E', '#FFFFFF', '#FFFFFF');
   }

@@ -1,9 +1,16 @@
 import {
   computeGraphRoute,
   districtCourtGraph,
+  getStationGraph,
+  hasStation,
+  listStations,
   type Language,
   type MapStep,
   type NavigationResponse,
+  type StationDestination,
+  type StationGraph,
+  type StationInfo,
+  type StationLandmark,
 } from '@metromap/shared';
 
 export type { Language, MapStep, NavigationResponse } from '@metromap/shared';
@@ -12,6 +19,7 @@ const STORAGE_KEY = 'metromap_active_route';
 
 export interface PersistedNavigationState {
   version: 2;
+  station: string;
   route: NavigationResponse;
   destination: string;
   landmarkId: string;
@@ -25,12 +33,50 @@ export const destinationList = districtCourtGraph.destinations;
 export const landmarkList = districtCourtGraph.landmarks;
 
 const validLanguages = new Set<Language>(['en', 'mr', 'hi']);
-const getLandmark = (id: string) =>
-  districtCourtGraph.landmarks.find((item) => item.id === id) ?? districtCourtGraph.landmarks[0];
 
-export function saveRouteState(state: Omit<PersistedNavigationState, 'version'>): void {
+function resolveGraph(stationId = 'district-court'): StationGraph {
+  return hasStation(stationId) ? getStationGraph(stationId) : districtCourtGraph;
+}
+
+export function stationsList(): StationInfo[] {
+  return listStations();
+}
+
+export function destinationsFor(stationId = 'district-court'): StationDestination[] {
+  return resolveGraph(stationId).destinations;
+}
+
+export function landmarksFor(stationId = 'district-court'): StationLandmark[] {
+  return resolveGraph(stationId).landmarks;
+}
+
+export function defaultLandmarkIdFor(stationId = 'district-court'): string {
+  const graph = resolveGraph(stationId);
+  const preferred = graph.station.defaultEntryLandmarkId;
+  if (preferred && graph.landmarks.some((l) => l.id === preferred)) {
+    return preferred;
+  }
+  return graph.landmarks[0].id;
+}
+
+function getLandmark(id: string, stationId = 'district-court'): StationLandmark {
+  const graph = resolveGraph(stationId);
+  return graph.landmarks.find((item) => item.id === id) ?? graph.landmarks[0];
+}
+
+export function saveRouteState(
+  state: Omit<PersistedNavigationState, 'version' | 'station'> & { station?: string },
+): void {
   try {
-    const payload: PersistedNavigationState = { version: 2, ...state };
+    const payload: PersistedNavigationState = {
+      version: 2,
+      station: state.station ?? state.route.detectedStation ?? 'district-court',
+      route: state.route,
+      destination: state.destination,
+      landmarkId: state.landmarkId,
+      liftFirst: state.liftFirst,
+      language: state.language,
+    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Private browsing can disable storage; the route still works in memory.
@@ -44,7 +90,6 @@ export function loadSavedRouteState(): PersistedNavigationState | null {
     const parsed = JSON.parse(raw) as unknown;
     if (typeof parsed !== 'object' || parsed === null) return null;
 
-    // Support version 2 full state
     const candidate = parsed as Partial<PersistedNavigationState>;
     if (
       candidate.version === 2 &&
@@ -55,7 +100,30 @@ export function loadSavedRouteState(): PersistedNavigationState | null {
       typeof candidate.liftFirst === 'boolean' &&
       validLanguages.has(candidate.language as Language)
     ) {
-      return candidate as PersistedNavigationState;
+      const stationId =
+        typeof candidate.station === 'string' && hasStation(candidate.station)
+          ? candidate.station
+          : typeof candidate.route.detectedStation === 'string' &&
+              hasStation(candidate.route.detectedStation)
+            ? candidate.route.detectedStation
+            : 'district-court';
+      const graph = resolveGraph(stationId);
+      if (!graph.destinations.some((d) => d.id === candidate.destination)) {
+        return null;
+      }
+      const validLm = graph.landmarks.some((l) => l.id === candidate.landmarkId)
+        ? candidate.landmarkId
+        : defaultLandmarkIdFor(stationId);
+
+      return {
+        version: 2,
+        station: stationId,
+        route: candidate.route,
+        destination: candidate.destination,
+        landmarkId: validLm,
+        liftFirst: candidate.liftFirst,
+        language: candidate.language as Language,
+      };
     }
 
     // Migrate legacy v1 NavigationResponse-only entries safely
@@ -67,6 +135,7 @@ export function loadSavedRouteState(): PersistedNavigationState | null {
         districtCourtGraph.landmarks[0];
       return {
         version: 2,
+        station: districtCourtGraph.station.id,
         route: legacy as NavigationResponse,
         destination: districtCourtGraph.destinations[0].id,
         landmarkId: lm.id,
@@ -82,10 +151,16 @@ export function loadSavedRouteState(): PersistedNavigationState | null {
 }
 
 export function saveRoute(route: NavigationResponse): void {
+  const stationId =
+    route.detectedStation && hasStation(route.detectedStation)
+      ? route.detectedStation
+      : 'district-court';
+  const graph = resolveGraph(stationId);
   saveRouteState({
+    station: stationId,
     route,
-    destination: districtCourtGraph.destinations[0].id,
-    landmarkId: route.detectedLandmarkId ?? districtCourtGraph.landmarks[0].id,
+    destination: graph.destinations[0].id,
+    landmarkId: route.detectedLandmarkId ?? defaultLandmarkIdFor(stationId),
     liftFirst: route.routeId.endsWith('-lift'),
     language: 'en',
   });
@@ -95,24 +170,43 @@ export function loadSavedRoute(): NavigationResponse | null {
   return loadSavedRouteState()?.route ?? null;
 }
 
-export function labelFor(destination: string, language: Language = 'en'): string {
-  if (destination === districtCourtGraph.station.id) {
-    return districtCourtGraph.station.label[language];
+export function labelFor(
+  destination: string,
+  language: Language = 'en',
+  stationId = 'district-court',
+): string {
+  const graph = resolveGraph(stationId);
+  if (destination === graph.station.id) {
+    return graph.station.label[language];
   }
-  const item = districtCourtGraph.destinations.find((entry) => entry.id === destination);
+  const stationMatch = listStations().find((s) => s.id === destination);
+  if (stationMatch) {
+    return stationMatch.label[language];
+  }
+  const item = graph.destinations.find((entry) => entry.id === destination);
   return item ? item.label[language] : destination;
 }
 
-export function landmarkLabel(id: string, language: Language = 'en'): string {
-  return getLandmark(id).label[language];
+export function landmarkLabel(
+  id: string,
+  language: Language = 'en',
+  stationId = 'district-court',
+): string {
+  return getLandmark(id, stationId).label[language];
 }
 
-export function landmarkLine(id: string): string {
-  return getLandmark(id).line;
+export function landmarkLine(id: string, stationId = 'district-court'): string {
+  return getLandmark(id, stationId).line;
 }
 
-export function levelsFor(_station: string): string[] {
-  return districtCourtGraph.floors.map((floor) => floor.level);
+export function levelsFor(stationId = 'district-court'): string[] {
+  return resolveGraph(stationId).floors.map((floor) => floor.level);
+}
+
+export function floorSvgAssetFor(stationId: string, level: string): string {
+  const graph = resolveGraph(stationId);
+  const floor = graph.floors.find((f) => f.level === level);
+  return floor?.svgAsset ?? `/maps/${stationId}-${level.toLowerCase()}.svg`;
 }
 
 export function localNavigate(
@@ -120,19 +214,24 @@ export function localNavigate(
   destination: string,
   liftFirst: boolean,
   language: Language = 'en',
+  stationId = 'district-court',
 ): NavigationResponse {
-  return computeGraphRoute(districtCourtGraph, landmarkId, destination, liftFirst, language).route;
+  return computeGraphRoute(resolveGraph(stationId), landmarkId, destination, liftFirst, language)
+    .route;
 }
 
 export function mapStepsFor(
   landmarkId: string,
   destination: string,
   liftFirst: boolean,
+  stationId = 'district-court',
 ): MapStep[] {
-  return computeGraphRoute(districtCourtGraph, landmarkId, destination, liftFirst, 'en').mapSteps;
+  return computeGraphRoute(resolveGraph(stationId), landmarkId, destination, liftFirst, 'en')
+    .mapSteps;
 }
 
 export interface NavigatePayload {
+  stationId?: string;
   imageBase64?: string;
   query?: string;
   destination: string;
@@ -149,14 +248,16 @@ export interface RouteResult {
 function resolveLandmarkFromResponse(
   aiRoute: NavigationResponse,
   fallbackLandmarkId: string,
+  stationId: string,
 ): string {
+  const graph = resolveGraph(stationId);
   if (
     aiRoute.detectedLandmarkId &&
-    districtCourtGraph.landmarks.some((item) => item.id === aiRoute.detectedLandmarkId)
+    graph.landmarks.some((item) => item.id === aiRoute.detectedLandmarkId)
   ) {
     return aiRoute.detectedLandmarkId;
   }
-  const byLevel = districtCourtGraph.landmarks.find((item) => item.level === aiRoute.detectedLevel);
+  const byLevel = graph.landmarks.find((item) => item.level === aiRoute.detectedLevel);
   return byLevel?.id ?? fallbackLandmarkId;
 }
 
@@ -164,8 +265,12 @@ export async function requestRoute(
   payload: NavigatePayload,
   landmarkId: string,
 ): Promise<RouteResult> {
+  const stationId =
+    payload.stationId && hasStation(payload.stationId) ? payload.stationId : 'district-court';
+
   const persistAndReturn = (route: NavigationResponse, source: 'ai' | 'offline'): RouteResult => {
     saveRouteState({
+      station: stationId,
       route,
       destination: payload.destination,
       landmarkId: route.detectedLandmarkId ?? landmarkId,
@@ -177,7 +282,13 @@ export async function requestRoute(
 
   const fallback = (): RouteResult =>
     persistAndReturn(
-      localNavigate(landmarkId, payload.destination, payload.liftFirst, payload.language),
+      localNavigate(
+        landmarkId,
+        payload.destination,
+        payload.liftFirst,
+        payload.language,
+        stationId,
+      ),
       'offline',
     );
 
@@ -191,7 +302,11 @@ export async function requestRoute(
     const response = await fetch('/api/navigate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, landmarkId: payload.landmarkId ?? landmarkId }),
+      body: JSON.stringify({
+        ...payload,
+        stationId,
+        landmarkId: payload.landmarkId ?? landmarkId,
+      }),
       signal: controller.signal,
     });
     if (!response.ok) {
@@ -201,9 +316,9 @@ export async function requestRoute(
     if (typeof aiRoute.detectedLevel !== 'string') {
       throw new Error('Invalid route response');
     }
-    const resolvedLandmarkId = resolveLandmarkFromResponse(aiRoute, landmarkId);
+    const resolvedLandmarkId = resolveLandmarkFromResponse(aiRoute, landmarkId, stationId);
     const localComputed = computeGraphRoute(
-      districtCourtGraph,
+      resolveGraph(stationId),
       resolvedLandmarkId,
       payload.destination,
       payload.liftFirst,

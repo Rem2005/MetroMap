@@ -1,16 +1,17 @@
 import { useRef, useState } from 'react';
 import {
-  destinationList,
+  defaultLandmarkIdFor,
+  destinationsFor,
   labelFor,
   landmarkLabel,
-  landmarkList,
+  landmarksFor,
+  levelsFor,
   loadSavedRouteState,
   localNavigate,
   mapStepsFor,
-  quickPickOptions,
   requestRoute,
   saveRouteState,
-  stationList,
+  stationsList,
   type Language,
   type MapStep,
   type NavigationResponse,
@@ -20,27 +21,38 @@ export type RouteSource = 'ai' | 'offline' | 'saved';
 
 export function useNavigation() {
   const [initialSaved] = useState(() => loadSavedRouteState());
-  const [station, setStation] = useState<string>(stationList[0].id);
-  const [destination, setDestination] = useState<string>(
-    initialSaved?.destination ?? destinationList[0].id,
-  );
+  const defaultStationId = initialSaved?.station ?? stationsList()[0].id;
+  const defaultDests = destinationsFor(defaultStationId);
+  const defaultLandmarks = landmarksFor(defaultStationId);
+  const defaultLandmarkId = initialSaved?.landmarkId ?? defaultLandmarkIdFor(defaultStationId);
+  const defaultLandmarkObj =
+    defaultLandmarks.find((item) => item.id === defaultLandmarkId) ?? defaultLandmarks[0];
+  const defaultDestId = initialSaved?.destination ?? defaultDests[0].id;
+
+  const [station, setStationState] = useState<string>(defaultStationId);
+  const [destination, setDestination] = useState<string>(defaultDestId);
   const [liftFirst, setLiftFirst] = useState(initialSaved?.liftFirst ?? false);
   const [language, setLanguage] = useState<Language>(initialSaved?.language ?? 'en');
-  const [landmarkId, setLandmarkId] = useState(initialSaved?.landmarkId ?? quickPickOptions[0].id);
-  const [pickFloor, setPickFloor] = useState<string>(initialSaved?.route.detectedLevel ?? 'G');
-  const [route, setRoute] = useState<NavigationResponse | null>(initialSaved?.route ?? null);
-  const [routeDestination, setRouteDestination] = useState<string>(
-    initialSaved?.destination ?? destinationList[0].id,
+  const [landmarkId, setLandmarkId] = useState(defaultLandmarkId);
+  const [pickFloor, setPickFloor] = useState<string>(
+    initialSaved?.route.detectedLevel ?? defaultLandmarkObj.level,
   );
+  const [route, setRoute] = useState<NavigationResponse | null>(initialSaved?.route ?? null);
+  const [routeDestination, setRouteDestination] = useState<string>(defaultDestId);
   const [mapSteps, setMapSteps] = useState<MapStep[]>(() =>
     initialSaved
       ? (initialSaved.route.mapSteps ??
-        mapStepsFor(initialSaved.landmarkId, initialSaved.destination, initialSaved.liftFirst))
-      : mapStepsFor(quickPickOptions[0].id, destinationList[0].id, false),
+        mapStepsFor(
+          initialSaved.landmarkId,
+          initialSaved.destination,
+          initialSaved.liftFirst,
+          defaultStationId,
+        ))
+      : mapStepsFor(defaultLandmarkId, defaultDestId, false, defaultStationId),
   );
   const [activeStep, setActiveStep] = useState(0);
   const [selectedLevel, setSelectedLevel] = useState<string>(
-    initialSaved?.route.detectedLevel ?? 'G',
+    initialSaved?.route.detectedLevel ?? defaultLandmarkObj.level,
   );
   const [source, setSource] = useState<RouteSource>(initialSaved ? 'saved' : 'offline');
   const [busy, setBusy] = useState(false);
@@ -55,9 +67,34 @@ export function useNavigation() {
     setRoute(result);
     setRouteDestination(dest);
     setActiveStep(0);
-    setSelectedLevel(steps[0]?.level ?? result.detectedLevel ?? 'G');
+    setSelectedLevel(steps[0]?.level ?? result.detectedLevel ?? levelsFor(station)[0] ?? 'G');
     setSource(from);
     setMapSteps(steps);
+  };
+
+  const selectStation = (nextStation: string) => {
+    const stations = stationsList();
+    if (!stations.some((item) => item.id === nextStation)) return;
+
+    ++requestId.current;
+    setBusy(false);
+
+    const nextDests = destinationsFor(nextStation);
+    const nextLandmarks = landmarksFor(nextStation);
+    const nextLmId = defaultLandmarkIdFor(nextStation);
+    const nextLm = nextLandmarks.find((item) => item.id === nextLmId) ?? nextLandmarks[0];
+    const nextDest = nextDests[0].id;
+
+    setStationState(nextStation);
+    setDestination(nextDest);
+    setLandmarkId(nextLm.id);
+    setPickFloor(nextLm.level);
+    setRoute(null);
+    setRouteDestination(nextDest);
+    setActiveStep(0);
+    setSelectedLevel(nextLm.level);
+    setSource('offline');
+    setMapSteps(mapStepsFor(nextLm.id, nextDest, liftFirst, nextStation));
   };
 
   const runNavigation = async (
@@ -65,12 +102,14 @@ export function useNavigation() {
     query?: string,
     override?: { liftFirst?: boolean; language?: Language },
   ) => {
+    const targetStation = station;
     const lift = override?.liftFirst ?? liftFirst;
     const lang = override?.language ?? language;
     const id = ++requestId.current;
     setBusy(true);
     const result = await requestRoute(
       {
+        stationId: targetStation,
         destination,
         liftFirst: lift,
         language: lang,
@@ -83,27 +122,40 @@ export function useNavigation() {
     if (id !== requestId.current) return;
     setBusy(false);
 
+    const stationLandmarks = landmarksFor(targetStation);
     const detected = result.route.detectedLandmarkId;
     const resolvedLandmarkId =
-      detected && landmarkList.some((item) => item.id === detected) ? detected : landmarkId;
+      detected && stationLandmarks.some((item) => item.id === detected) ? detected : landmarkId;
     if (resolvedLandmarkId !== landmarkId) {
       setLandmarkId(resolvedLandmarkId);
     }
     const resolvedLevel =
       result.route.detectedLevel ||
-      landmarkList.find((item) => item.id === resolvedLandmarkId)?.level;
+      stationLandmarks.find((item) => item.id === resolvedLandmarkId)?.level;
     if (resolvedLevel) {
       setPickFloor(resolvedLevel);
     }
 
-    const nextSteps = result.route.mapSteps ?? mapStepsFor(resolvedLandmarkId, destination, lift);
+    const nextSteps =
+      result.route.mapSteps ?? mapStepsFor(resolvedLandmarkId, destination, lift, targetStation);
     applyRoute(result.route, result.source, nextSteps, destination);
   };
 
   const refreshRouteLocally = (lift: boolean, lang: Language) => {
-    const result = localNavigate(landmarkId, destination, lift, lang);
-    saveRouteState({ route: result, destination, landmarkId, liftFirst: lift, language: lang });
-    applyRoute(result, 'offline', result.mapSteps ?? mapStepsFor(landmarkId, destination, lift));
+    const result = localNavigate(landmarkId, destination, lift, lang, station);
+    saveRouteState({
+      station,
+      route: result,
+      destination,
+      landmarkId,
+      liftFirst: lift,
+      language: lang,
+    });
+    applyRoute(
+      result,
+      'offline',
+      result.mapSteps ?? mapStepsFor(landmarkId, destination, lift, station),
+    );
   };
 
   const toggleLiftFirst = () => {
@@ -112,10 +164,10 @@ export function useNavigation() {
     if (!route) return;
     refreshRouteLocally(next, language);
     if (navigator.onLine) {
-      const location = landmarkLabel(landmarkId, language);
+      const location = landmarkLabel(landmarkId, language, station);
       void runNavigation(
         undefined,
-        `I am at ${location} and want to go to ${labelFor(destination, language)}.`,
+        `I am at ${location} and want to go to ${labelFor(destination, language, station)}.`,
         { liftFirst: next },
       );
     }
@@ -126,30 +178,34 @@ export function useNavigation() {
     if (!route) return;
     refreshRouteLocally(liftFirst, next);
     if (navigator.onLine) {
-      const location = landmarkLabel(landmarkId, next);
+      const location = landmarkLabel(landmarkId, next, station);
       void runNavigation(
         undefined,
-        `I am at ${location} and want to go to ${labelFor(destination, next)}.`,
+        `I am at ${location} and want to go to ${labelFor(destination, next, station)}.`,
         { language: next },
       );
     }
   };
 
   const showRoute = () => {
-    const location = landmarkLabel(landmarkId, language);
+    const location = landmarkLabel(landmarkId, language, station);
     void runNavigation(
       undefined,
-      `I am at ${location} and want to go to ${labelFor(destination, language)}.`,
+      `I am at ${location} and want to go to ${labelFor(destination, language, station)}.`,
     );
   };
 
   const pickLocation = (id: string) => {
     setLandmarkId(id);
-    const lm = landmarkList.find((item) => item.id === id);
+    const lm = landmarksFor(station).find((item) => item.id === id);
     if (lm) setPickFloor(lm.level);
-    const result = localNavigate(id, destination, liftFirst, language);
-    saveRouteState({ route: result, destination, landmarkId: id, liftFirst, language });
-    applyRoute(result, 'offline', result.mapSteps ?? mapStepsFor(id, destination, liftFirst));
+    const result = localNavigate(id, destination, liftFirst, language, station);
+    saveRouteState({ station, route: result, destination, landmarkId: id, liftFirst, language });
+    applyRoute(
+      result,
+      'offline',
+      result.mapSteps ?? mapStepsFor(id, destination, liftFirst, station),
+    );
   };
 
   const totalSteps = Math.max(route?.steps.length ?? 0, mapSteps.length, 1);
@@ -171,7 +227,8 @@ export function useNavigation() {
 
   return {
     station,
-    setStation,
+    setStation: selectStation,
+    selectStation,
     destination,
     setDestination,
     liftFirst,

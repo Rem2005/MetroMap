@@ -1,6 +1,8 @@
-import type { AiLocalizationResult, Language } from '@metromap/shared';
+import type { AiLocalizationResult, Language, StationGraph } from '@metromap/shared';
 
 export interface LocalizeParams {
+  stationId?: string;
+  graph?: StationGraph;
   imageBase64?: string;
   imageMimeType?: string;
   query?: string;

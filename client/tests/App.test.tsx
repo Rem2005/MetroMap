@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { registerStationGraph, unregisterStationGraph, type StationGraph } from '@metromap/shared';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -37,6 +38,7 @@ describe('MetroMap App integration', () => {
 
   afterEach(() => {
     cleanup();
+    unregisterStationGraph('synthetic-hub');
     vi.unstubAllGlobals();
   });
 
@@ -126,5 +128,143 @@ describe('MetroMap App integration', () => {
       screen.getByRole('switch', { name: 'Lift-First Mode' }).getAttribute('aria-checked'),
     ).toBe('true');
     expect(screen.getByText(/Floor map — B2/)).toBeTruthy();
+  });
+
+  it('switches stations cleanly, resets dependent state, and falls back to 2D-only when 3D scene is absent', async () => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      value: false,
+    });
+
+    const synthetic: StationGraph = {
+      schemaVersion: 2,
+      station: {
+        id: 'synthetic-hub',
+        lines: ['aqua'],
+        defaultEntryLandmarkId: 'sh-gate',
+        label: { en: 'Synthetic Hub', mr: 'सिंथेटिक हब', hi: 'सिंथेटिक हब' },
+      },
+      floors: [
+        {
+          level: 'S1',
+          rank: 1,
+          viewBox: [800, 400],
+          svgAsset: '/maps/synthetic-hub-s1.svg',
+          plainName: { en: 'the hub concourse', mr: 'हब मजला', hi: 'हब तल' },
+        },
+      ],
+      destinations: [
+        {
+          id: 'sh-platform',
+          station: 'synthetic-hub',
+          goalNodeIds: ['sh-plat'],
+          expectedZone: 'paid',
+          label: { en: 'Hub Platform', mr: 'हब प्लॅटफॉर्म', hi: 'हब प्लेटफ़ॉर्म' },
+          arrivalInstruction: {
+            en: 'Train awaits ahead.',
+            mr: 'ट्रेन पुढे आहे.',
+            hi: 'ट्रेन आगे है।',
+          },
+          routeIdPrefix: 'sh-plat',
+          warning: null,
+          feederTip: null,
+        },
+      ],
+      landmarks: [
+        {
+          id: 'sh-gate',
+          nodeId: 'sh-gate',
+          station: 'synthetic-hub',
+          level: 'S1',
+          category: 'gate',
+          line: 'neutral',
+          zone: 'unpaid',
+          pin: [100, 200],
+          label: { en: 'Hub Gate', mr: 'हब गेट', hi: 'हब गेट' },
+          plainLanguageLocation: {
+            en: 'You are at Hub Gate.',
+            mr: 'तुम्ही हब गेटजवळ आहात.',
+            hi: 'आप हब गेट पर हैं।',
+          },
+        },
+        {
+          id: 'sh-plat',
+          nodeId: 'sh-plat',
+          station: 'synthetic-hub',
+          level: 'S1',
+          category: 'station',
+          line: 'aqua',
+          zone: 'paid',
+          pin: [700, 200],
+          label: { en: 'Hub Platform', mr: 'हब प्लॅटफॉर्म', hi: 'हब प्लेटफ़ॉर्म' },
+          plainLanguageLocation: {
+            en: 'You are at Hub Platform.',
+            mr: 'तुम्ही हब प्लॅटफॉर्मवर आहात.',
+            hi: 'आप हब प्लेटफ़ॉर्म पर हैं।',
+          },
+        },
+      ],
+      nodes: [
+        {
+          id: 'sh-gate',
+          station: 'synthetic-hub',
+          level: 'S1',
+          x: 100,
+          y: 200,
+          kind: 'landmark',
+          zone: 'unpaid',
+          label: { en: 'Hub Gate', mr: 'हब गेट', hi: 'हब गेट' },
+        },
+        {
+          id: 'sh-plat',
+          station: 'synthetic-hub',
+          level: 'S1',
+          x: 700,
+          y: 200,
+          kind: 'landmark',
+          zone: 'paid',
+          label: { en: 'Hub Platform', mr: 'हब प्लॅटफॉर्म', hi: 'हब प्लेटफ़ॉर्म' },
+        },
+      ],
+      edges: [
+        {
+          from: 'sh-gate',
+          to: 'sh-plat',
+          mode: 'fare-gate',
+          cost: 3,
+          bidirectional: true,
+          accessible: true,
+        },
+      ],
+    };
+
+    registerStationGraph(synthetic);
+
+    render(<App />);
+    // Start a District Court route first
+    fireEvent.click(screen.getByRole('button', { name: /Entry \/ Exit Gate/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Route to Swargate')).toBeTruthy();
+    });
+
+    // Switch station -> District Court route clears, S1 floor appears, and Hub Gate works
+    fireEvent.change(screen.getByLabelText('Station you are at'), {
+      target: { value: 'synthetic-hub' },
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('Route to Swargate')).toBeNull();
+      expect(screen.getByRole('button', { name: 'S1' })).toBeTruthy();
+      expect((screen.getByLabelText('Where to go') as HTMLSelectElement).value).toBe('sh-platform');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Hub Gate/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Route to Hub Platform')).toBeTruthy();
+    });
+    expect(screen.getByText(/Floor map — S1/)).toBeTruthy();
+    // 2D/3D switcher is hidden when station lacks a 3D model
+    expect(screen.queryByRole('group', { name: 'Map view mode' })).toBeNull();
   });
 });
