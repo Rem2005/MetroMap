@@ -13,6 +13,7 @@ interface Props {
 
 export default function CameraModal({ language, open, busy, onClose, onCapture }: Props) {
   const [error, setError] = useState('');
+  const [compressing, setCompressing] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -60,6 +61,7 @@ export default function CameraModal({ language, open, busy, onClose, onCapture }
     const file = event.target.files?.[0];
     if (!file) return;
     setError('');
+    setCompressing(true);
     try {
       const small = await imageCompression(file, {
         maxSizeMB: 0.15,
@@ -69,15 +71,22 @@ export default function CameraModal({ language, open, busy, onClose, onCapture }
       });
       const reader = new FileReader();
       reader.onload = () => {
+        setCompressing(false);
         const dataUrl = String(reader.result);
         onCapture(dataUrl.slice(dataUrl.indexOf(',') + 1));
       };
-      reader.onerror = () => setError(s.cameraError);
+      reader.onerror = () => {
+        setCompressing(false);
+        setError(s.cameraError);
+      };
       reader.readAsDataURL(small);
     } catch {
+      setCompressing(false);
       setError(s.compressError);
     }
   };
+
+  const disabled = busy || compressing;
 
   return (
     <div
@@ -94,17 +103,22 @@ export default function CameraModal({ language, open, busy, onClose, onCapture }
           {s.snapTitle}
         </h2>
         <p className="mt-2 text-sm text-slate-600">{s.snapHint}</p>
-        <label className="mt-5 block cursor-pointer rounded-xl bg-brand px-5 py-4 text-center text-base font-extrabold text-white focus-within:ring-4 focus-within:ring-brand/30">
-          {s.choosePhoto}
+        <label
+          className={`mt-5 block rounded-xl bg-brand px-5 py-4 text-center text-base font-extrabold text-white focus-within:ring-4 focus-within:ring-brand/30 ${
+            disabled ? 'cursor-wait opacity-70' : 'cursor-pointer'
+          }`}
+        >
+          {compressing ? s.preparingPhoto : busy ? s.findingRoute : s.choosePhoto}
           <input
             type="file"
             accept="image/*"
             capture="environment"
             onChange={handleFile}
             className="sr-only"
-            disabled={busy}
+            disabled={disabled}
           />
         </label>
+        {compressing && <p className="mt-3 text-sm font-semibold text-brand">{s.preparingPhoto}</p>}
         {busy && <p className="mt-3 text-sm font-semibold text-route-dark">{s.findingRoute}</p>}
         {error && <p className="mt-3 text-sm font-semibold text-danger">{error}</p>}
         <button

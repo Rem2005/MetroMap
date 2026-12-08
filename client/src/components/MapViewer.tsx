@@ -10,6 +10,7 @@ interface Props {
   station: string;
   routeId: string;
   step: MapStep | null;
+  currentStepText?: string;
   mapSteps?: MapStep[];
   activeStep: number;
   totalSteps: number;
@@ -20,6 +21,7 @@ interface Props {
   onLevelChange: (level: string) => void;
   onStepSelect?: (index: number) => void;
   onSelectLandmark?: (landmarkId: string) => void;
+  onPrev?: () => void;
   onNext: () => void;
 }
 
@@ -28,6 +30,7 @@ export default function MapViewer({
   station,
   routeId,
   step,
+  currentStepText,
   mapSteps = [],
   activeStep,
   totalSteps,
@@ -38,6 +41,7 @@ export default function MapViewer({
   onLevelChange,
   onStepSelect,
   onSelectLandmark,
+  onPrev,
   onNext,
 }: Props) {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>(initialViewMode);
@@ -237,7 +241,7 @@ export default function MapViewer({
               disabled={zoom === 1}
               className="rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-ink disabled:opacity-40"
             >
-              Reset
+              {s.resetView}
             </button>
           </div>
 
@@ -284,15 +288,39 @@ export default function MapViewer({
         </>
       )}
 
-      {hasRoute && (
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={activeStep >= totalSteps - 1}
-          className="mt-3 w-full rounded-xl bg-route px-5 py-3 text-base font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-route/50 disabled:cursor-not-allowed disabled:opacity-40"
+      {hasRoute && currentStepText && (
+        <div
+          aria-live="polite"
+          className="mt-3 rounded-xl border border-route/30 bg-route/10 px-3.5 py-2.5 text-sm text-ink"
         >
-          {s.nextStep}
-        </button>
+          <span className="mr-1.5 text-xs font-extrabold uppercase tracking-wide text-route-dark">
+            {s.activeInstruction}:
+          </span>
+          <span className="font-medium">{currentStepText}</span>
+        </div>
+      )}
+
+      {hasRoute && (
+        <div className="mt-3 flex gap-2">
+          {onPrev && (
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={activeStep <= 0}
+              className="rounded-xl border border-edge bg-surface px-4 py-3 text-base font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {s.prevStep}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={activeStep >= totalSteps - 1}
+            className="flex-1 rounded-xl bg-route px-5 py-3 text-base font-extrabold text-white focus:outline-none focus:ring-2 focus:ring-route/50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {s.nextStep}
+          </button>
+        </div>
       )}
     </section>
   );

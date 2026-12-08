@@ -267,4 +267,56 @@ describe('MetroMap App integration', () => {
     // 2D/3D switcher is hidden when station lacks a 3D model
     expect(screen.queryByRole('group', { name: 'Map view mode' })).toBeNull();
   });
+
+  it('displays route summary metadata, localized reset/prev controls, and low-confidence fallback alert', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('.svg')) {
+          return new Response('<svg viewBox="0 0 1241 795"></svg>', { status: 200 });
+        }
+        return new Response(
+          JSON.stringify({
+            detectedStation: 'district-court',
+            detectedLevel: 'G',
+            detectedLandmarkId: 'gate-g-main',
+            confidence: 0.25,
+            plainLanguageLocation: 'Location could not be confirmed.',
+            routeId: 'dc-swargate-standard',
+            steps: [],
+            warning: null,
+            feederTip: null,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show Way!' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Route summary' })).toBeTruthy();
+    });
+
+    expect(screen.getByText(/Signboard match had low confidence/i)).toBeTruthy();
+    expect(screen.getByText('3 floors')).toBeTruthy();
+    expect(screen.getByText('Escalator & stairs')).toBeTruthy();
+
+    // Step Prev / Next buttons synchronize step banner and localize in Marathi
+    fireEvent.click(screen.getByRole('button', { name: 'Next Step' }));
+    await waitFor(() => {
+      expect(screen.getByText('Step 2 of 3')).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    await waitFor(() => {
+      expect(screen.getByText('Step 1 of 3')).toBeTruthy();
+    });
+
+    fireEvent.change(screen.getByLabelText('Language'), { target: { value: 'mr' } });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'रीसेट' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'मागील' })).toBeTruthy();
+    });
+  });
 });

@@ -64,6 +64,17 @@ export interface Strings {
   collapse3d: string;
   floorLabel: string;
   showTags: string;
+  routeSummary: string;
+  fromLabel: string;
+  toLabel: string;
+  floorsCount: string;
+  singleFloor: string;
+  liftModeBadge: string;
+  standardModeBadge: string;
+  lowConfidenceNotice: string;
+  prevStep: string;
+  activeInstruction: string;
+  preparingPhoto: string;
 }
 
 const en: Strings = {
@@ -130,6 +141,18 @@ const en: Strings = {
   collapse3d: 'Close Fullscreen',
   floorLabel: 'Floor {level}',
   showTags: 'Show Tags',
+  routeSummary: 'Route summary',
+  fromLabel: 'From',
+  toLabel: 'To',
+  floorsCount: '{n} floors',
+  singleFloor: 'Same floor',
+  liftModeBadge: 'Lift accessible',
+  standardModeBadge: 'Escalator & stairs',
+  lowConfidenceNotice:
+    'Signboard match had low confidence — using your selected fallback landmark. Pick another landmark below if needed.',
+  prevStep: 'Previous',
+  activeInstruction: 'Current step',
+  preparingPhoto: 'Compressing photo…',
 };
 
 const mr: Strings = {
@@ -196,6 +219,18 @@ const mr: Strings = {
   collapse3d: 'पूर्ण स्क्रीन बंद करा',
   floorLabel: 'मजला {level}',
   showTags: 'टॅग दाखवा',
+  routeSummary: 'मार्ग सारांश',
+  fromLabel: 'पासून',
+  toLabel: 'पर्यंत',
+  floorsCount: '{n} मजले',
+  singleFloor: 'हाच मजला',
+  liftModeBadge: 'लिफ्ट मार्ग',
+  standardModeBadge: 'एस्कॅलेटर व पायऱ्या',
+  lowConfidenceNotice:
+    'साइनबोर्डची खात्री कमी होती — जवळचे ठिकाण निवडले आहे. गरज असल्यास खाली दुसरे ठिकाण निवडा.',
+  prevStep: 'मागील',
+  activeInstruction: 'सध्याची पायरी',
+  preparingPhoto: 'फोटो तयार करत आहोत…',
 };
 
 const hi: Strings = {
@@ -262,6 +297,18 @@ const hi: Strings = {
   collapse3d: 'फ़ुलस्क्रीन बंद करें',
   floorLabel: 'मंज़िल {level}',
   showTags: 'टैग दिखाएँ',
+  routeSummary: 'मार्ग सारांश',
+  fromLabel: 'से',
+  toLabel: 'तक',
+  floorsCount: '{n} मंज़िलें',
+  singleFloor: 'यही मंज़िल',
+  liftModeBadge: 'लिफ़्ट मार्ग',
+  standardModeBadge: 'एस्केलेटर व सीढ़ियाँ',
+  lowConfidenceNotice:
+    'साइनबोर्ड की पहचान अनिश्चित थी — चुने हुए निकटतम स्थान का उपयोग किया गया है। ज़रूरत हो तो नीचे दूसरा स्थान चुनें।',
+  prevStep: 'पिछला',
+  activeInstruction: 'वर्तमान चरण',
+  preparingPhoto: 'फ़ोटो तैयार कर रहे हैं…',
 };
 
 const dictionaries: Record<Language, Strings> = { en, mr, hi };
