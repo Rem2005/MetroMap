@@ -12,7 +12,11 @@
     "skipLibCheck": true,
     "types": ["vite/client"],
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "baseUrl": ".",
+    "paths": {
+      "@metromap/shared": ["../shared/src/index.ts"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

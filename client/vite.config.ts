@@ -1,8 +1,14 @@
+import path from 'path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@metromap/shared': path.resolve(__dirname, '../shared/src/index.ts'),
+    },
+  },
   plugins: [
     react(),
     VitePWA({

@@ -1,33 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
-import stationData from './data/stations.json';
 import CameraModal from './components/CameraModal';
 import MapViewer from './components/MapViewer';
 import VoiceButton from './components/VoiceButton';
 import {
+  destinationList,
   labelFor,
   landmarkLabel,
   landmarkLine,
+  landmarkList,
   loadSavedRoute,
   localNavigate,
   mapStepsFor,
   quickPickOptions,
   requestRoute,
   saveRoute,
+  stationList,
   type Language,
   type NavigationResponse,
 } from './utils/offline';
 import { strings } from './utils/i18n';
 
 function App() {
-  const [station, setStation] = useState(stationData.stations[0].id);
-  const [destination, setDestination] = useState(stationData.destinations[0].id);
+  const [station, setStation] = useState<string>(stationList[0].id);
+  const [destination, setDestination] = useState<string>(destinationList[0].id);
   const [liftFirst, setLiftFirst] = useState(false);
   const [language, setLanguage] = useState<Language>('en');
   const [landmarkId, setLandmarkId] = useState(quickPickOptions[0].id);
   const [pickFloor, setPickFloor] = useState('G');
   const [route, setRoute] = useState<NavigationResponse | null>(null);
   const [routeDestination, setRouteDestination] = useState(destination);
-  const [mapSteps, setMapSteps] = useState(() => mapStepsFor(quickPickOptions[0].id, stationData.destinations[0].id, false));
+  const [mapSteps, setMapSteps] = useState(() => mapStepsFor(quickPickOptions[0].id, destinationList[0].id, false));
   const [activeStep, setActiveStep] = useState(0);
   const [selectedLevel, setSelectedLevel] = useState('G');
   const [source, setSource] = useState<'ai' | 'offline' | 'saved'>('offline');
@@ -159,7 +161,7 @@ function App() {
             onChange={(event) => setStation(event.target.value)}
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {stationData.stations.map((item) => (
+            {stationList.map((item) => (
               <option key={item.id} value={item.id}>{labelFor(item.id, language)}</option>
             ))}
           </select>
@@ -172,7 +174,7 @@ function App() {
             onChange={(event) => setDestination(event.target.value)}
             className="mt-3 w-full rounded-xl border border-edge bg-surface px-4 py-3 text-lg font-medium text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand"
           >
-            {stationData.destinations.map((item) => (
+            {destinationList.map((item) => (
               <option key={item.id} value={item.id}>{labelFor(item.id, language)}</option>
             ))}
           </select>
@@ -240,7 +242,7 @@ function App() {
             ['lift', s.catLift],
             ['stairs', s.catStairs],
           ] as const).map(([category, heading]) => {
-            const items = stationData.landmarks.filter((item) => item.level === pickFloor && item.category === category);
+            const items = landmarkList.filter((item) => item.level === pickFloor && item.category === category);
             if (!items.length) return null;
             return (
               <div key={category} className="mt-3">
@@ -307,7 +309,7 @@ function App() {
               onLevelChange={setSelectedLevel}
               onStepSelect={selectStep}
               onSelectLandmark={(id) => {
-                const lm = stationData.landmarks.find((item) => item.id === id);
+                const lm = landmarkList.find((item) => item.id === id);
                 if (lm) setPickFloor(lm.level);
                 pickLocation(id);
               }}

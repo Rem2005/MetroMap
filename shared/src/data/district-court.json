@@ -1,0 +1,2007 @@
+{
+  "station": {
+    "id": "district-court",
+    "label": {
+      "en": "District Court",
+      "mr": "जिल्हा न्यायालय",
+      "hi": "ज़िला न्यायालय"
+    }
+  },
+  "floors": [
+    {
+      "level": "G",
+      "rank": 1,
+      "viewBox": [
+        1241,
+        795
+      ],
+      "plainName": {
+        "en": "the street-level floor",
+        "mr": "रस्त्याच्या पातळीवरील मजला",
+        "hi": "सड़क स्तर की मंज़िल"
+      }
+    },
+    {
+      "level": "L1",
+      "rank": 2,
+      "viewBox": [
+        1303,
+        334
+      ],
+      "plainName": {
+        "en": "one floor above the street",
+        "mr": "रस्त्यापेक्षा एक मजला वर",
+        "hi": "सड़क से एक मंज़िल ऊपर"
+      }
+    },
+    {
+      "level": "L2",
+      "rank": 3,
+      "viewBox": [
+        1218,
+        329
+      ],
+      "plainName": {
+        "en": "the Aqua Line platform floor",
+        "mr": "अक्वा लाइन प्लॅटफॉर्म मजला",
+        "hi": "अक्वा लाइन प्लेटफ़ॉर्म मंज़िल"
+      }
+    },
+    {
+      "level": "B1",
+      "rank": 0,
+      "viewBox": [
+        1355,
+        685
+      ],
+      "plainName": {
+        "en": "one floor below the street",
+        "mr": "रस्त्यापेक्षा एक मजला खाली",
+        "hi": "सड़क से एक मंज़िल नीचे"
+      }
+    },
+    {
+      "level": "B2",
+      "rank": -1,
+      "viewBox": [
+        1291,
+        414
+      ],
+      "plainName": {
+        "en": "the Purple Line platform floor",
+        "mr": "पर्पल लाइन प्लॅटफॉर्म मजला",
+        "hi": "पर्पल लाइन प्लेटफ़ॉर्म मंज़िल"
+      }
+    }
+  ],
+  "destinations": [
+    {
+      "id": "swargate",
+      "station": "district-court",
+      "goalNodeIds": [
+        "platform-b2-swargate"
+      ],
+      "label": {
+        "en": "Swargate",
+        "mr": "स्वारगेट",
+        "hi": "स्वारगेट"
+      },
+      "arrivalInstruction": {
+        "en": "Platform 2 is the Swargate side. Your train is on the right.",
+        "mr": "प्लॅटफॉर्म 2 स्वारगेट बाजूचा आहे. तुमची ट्रेन उजवीकडे आहे.",
+        "hi": "प्लेटफ़ॉर्म 2 स्वारगेट की ओर है। आपकी ट्रेन दाईं ओर है।"
+      },
+      "routeIdPrefix": "dc-swargate",
+      "warning": null,
+      "feederTip": null
+    },
+    {
+      "id": "pcmc",
+      "station": "district-court",
+      "goalNodeIds": [
+        "platform-b2-pcmc"
+      ],
+      "label": {
+        "en": "PCMC",
+        "mr": "पीसीएमसी",
+        "hi": "पीसीएमसी"
+      },
+      "arrivalInstruction": {
+        "en": "Platform 1 is the PCMC side. Your train is on the left.",
+        "mr": "प्लॅटफॉर्म 1 पीसीएमसी बाजूचा आहे. तुमची ट्रेन डावीकडे आहे.",
+        "hi": "प्लेटफ़ॉर्म 1 पीसीएमसी की ओर है। आपकी ट्रेन बाईं ओर है।"
+      },
+      "routeIdPrefix": "dc-pcmc",
+      "warning": null,
+      "feederTip": null
+    },
+    {
+      "id": "vanaz",
+      "station": "district-court",
+      "goalNodeIds": [
+        "platform-l2-vanaz"
+      ],
+      "label": {
+        "en": "Vanaz",
+        "mr": "वनाझ",
+        "hi": "वनाज़"
+      },
+      "arrivalInstruction": {
+        "en": "Platform 2 towards Vanaz is on your left.",
+        "mr": "वनाझकडे जाणारा प्लॅटफॉर्म 2 तुमच्या डावीकडे आहे.",
+        "hi": "वनाज़ की ओर जाने वाला प्लेटफ़ॉर्म 2 आपकी बाईं ओर है।"
+      },
+      "routeIdPrefix": "dc-vanaz",
+      "warning": null,
+      "feederTip": null
+    },
+    {
+      "id": "ramwadi",
+      "station": "district-court",
+      "goalNodeIds": [
+        "platform-l2-ramwadi"
+      ],
+      "label": {
+        "en": "Ramwadi",
+        "mr": "रामवाडी",
+        "hi": "रामवाड़ी"
+      },
+      "arrivalInstruction": {
+        "en": "Platform 1 towards Ramwadi is on your right.",
+        "mr": "रामवाडीकडे जाणारा प्लॅटफॉर्म 1 तुमच्या उजवीकडे आहे.",
+        "hi": "रामवाड़ी की ओर जाने वाला प्लेटफ़ॉर्म 1 आपकी दाईं ओर है।"
+      },
+      "routeIdPrefix": "dc-ramwadi",
+      "warning": null,
+      "feederTip": null
+    },
+    {
+      "id": "dc-gates",
+      "station": "district-court",
+      "goalNodeIds": [
+        "gate-g-exit",
+        "gate-g-main",
+        "gate-g-left"
+      ],
+      "label": {
+        "en": "Entry / Exit Gates",
+        "mr": "प्रवेश / बाहेर पडण्याचे गेट",
+        "hi": "प्रवेश / निकासी गेट"
+      },
+      "arrivalInstruction": {
+        "en": "Exit through the green Entry / Exit Gate to reach the street.",
+        "mr": "रस्त्यावर जाण्यासाठी हिरव्या प्रवेश / बाहेर पडण्याच्या गेटने बाहेर पडा.",
+        "hi": "सड़क पर जाने के लिए हरे प्रवेश / निकासी गेट से बाहर निकलें।"
+      },
+      "routeIdPrefix": "dc-gates",
+      "warning": null,
+      "feederTip": null
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "gate-g-main",
+      "nodeId": "gate-g-main",
+      "station": "district-court",
+      "level": "G",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        1105,
+        235
+      ],
+      "label": {
+        "en": "Entry / Exit Gate",
+        "mr": "प्रवेश / बाहेर पडण्याचे गेट",
+        "hi": "प्रवेश / निकासी गेट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the main green Entry / Exit Gate on the street-level floor.",
+        "mr": "तुम्ही प्रवेश / बाहेर पडण्याचे गेट जवळ आहात.",
+        "hi": "आप प्रवेश / निकासी गेट के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-g-left",
+      "nodeId": "gate-g-left",
+      "station": "district-court",
+      "level": "G",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        30,
+        566
+      ],
+      "label": {
+        "en": "Side Entry Gate",
+        "mr": "बाजूचे प्रवेशद्वार",
+        "hi": "साइड प्रवेश द्वार"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the side green entry gate on the street-level floor.",
+        "mr": "तुम्ही बाजूचे प्रवेशद्वार जवळ आहात.",
+        "hi": "आप साइड प्रवेश द्वार के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-g-exit",
+      "nodeId": "gate-g-exit",
+      "station": "district-court",
+      "level": "G",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        1140,
+        735
+      ],
+      "label": {
+        "en": "Street Exit Gate",
+        "mr": "रस्त्यावरील बाहेर पडण्याचे गेट",
+        "hi": "सड़क स्तर की निकासी"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the street exit gate on the street-level floor.",
+        "mr": "तुम्ही रस्त्यावरील बाहेर पडण्याचे गेट जवळ आहात.",
+        "hi": "आप सड़क स्तर की निकासी के पास हैं।"
+      }
+    },
+    {
+      "id": "ticket-g-fare",
+      "nodeId": "ticket-g-fare",
+      "station": "district-court",
+      "level": "G",
+      "category": "ticket",
+      "line": "purple",
+      "pin": [
+        500,
+        720
+      ],
+      "label": {
+        "en": "Fare Gates",
+        "mr": "टर्नस्टाइल",
+        "hi": "टर्नस्टाइल"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the fare gates on the street-level floor.",
+        "mr": "तुम्ही टर्नस्टाइल जवळ आहात.",
+        "hi": "आप टर्नस्टाइल के पास हैं।"
+      }
+    },
+    {
+      "id": "ticket-g-enquiry",
+      "nodeId": "ticket-g-enquiry",
+      "station": "district-court",
+      "level": "G",
+      "category": "ticket",
+      "line": "neutral",
+      "pin": [
+        493,
+        480
+      ],
+      "label": {
+        "en": "Ticket / Enquiry Desk",
+        "mr": "तिकीट / चौकशी कक्ष",
+        "hi": "टिकट / सूचना कक्ष"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the ticket and enquiry desk on the street-level floor.",
+        "mr": "तुम्ही तिकीट / चौकशी कक्ष जवळ आहात.",
+        "hi": "आप टिकट / सूचना कक्ष के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-g",
+      "nodeId": "lift-g",
+      "station": "district-court",
+      "level": "G",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        296,
+        488
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift on the street-level floor.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "stairs-g",
+      "nodeId": "stairs-g",
+      "station": "district-court",
+      "level": "G",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        950,
+        470
+      ],
+      "label": {
+        "en": "Stairs",
+        "mr": "पायऱ्या",
+        "hi": "सीढ़ियाँ"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the stairs on the street-level floor.",
+        "mr": "तुम्ही पायऱ्या जवळ आहात.",
+        "hi": "आप सीढ़ियाँ के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-g-down",
+      "nodeId": "escalator-g-down",
+      "station": "district-court",
+      "level": "G",
+      "category": "stairs",
+      "line": "purple",
+      "pin": [
+        860,
+        495
+      ],
+      "label": {
+        "en": "Escalator down",
+        "mr": "खाली जाणारे एस्कॅलेटर",
+        "hi": "नीचे जाने वाला एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalators going down to the Purple Line.",
+        "mr": "तुम्ही खाली जाणारे एस्कॅलेटर जवळ आहात.",
+        "hi": "आप नीचे जाने वाला एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-g-up",
+      "nodeId": "escalator-g-up",
+      "station": "district-court",
+      "level": "G",
+      "category": "stairs",
+      "line": "aqua",
+      "pin": [
+        820,
+        340
+      ],
+      "label": {
+        "en": "Escalator up",
+        "mr": "वर जाणारे एस्कॅलेटर",
+        "hi": "ऊपर जाने वाला एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalators going up to the Aqua Line.",
+        "mr": "तुम्ही वर जाणारे एस्कॅलेटर जवळ आहात.",
+        "hi": "आप ऊपर जाने वाला एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-g-low",
+      "nodeId": "escalator-g-low",
+      "station": "district-court",
+      "level": "G",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        820,
+        720
+      ],
+      "label": {
+        "en": "Escalator to exit",
+        "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
+        "hi": "निकासी की ओर एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator towards the street exit.",
+        "mr": "तुम्ही प्रवेशद्वाराकडे एस्कॅलेटर जवळ आहात.",
+        "hi": "आप निकासी की ओर एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-l1",
+      "nodeId": "gate-l1",
+      "station": "district-court",
+      "level": "L1",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        5,
+        260
+      ],
+      "label": {
+        "en": "Entry / Exit Gate",
+        "mr": "प्रवेश / बाहेर पडण्याचे गेट",
+        "hi": "प्रवेश / निकासी गेट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the Entry / Exit Gate one floor above the street.",
+        "mr": "तुम्ही प्रवेश / बाहेर पडण्याचे गेट जवळ आहात.",
+        "hi": "आप प्रवेश / निकासी गेट के पास हैं।"
+      }
+    },
+    {
+      "id": "ticket-l1",
+      "nodeId": "ticket-l1",
+      "station": "district-court",
+      "level": "L1",
+      "category": "ticket",
+      "line": "purple",
+      "pin": [
+        1230,
+        160
+      ],
+      "label": {
+        "en": "Fare Gates",
+        "mr": "टर्नस्टाइल",
+        "hi": "टर्नस्टाइल"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the fare gates one floor above the street.",
+        "mr": "तुम्ही टर्नस्टाइल जवळ आहात.",
+        "hi": "आप टर्नस्टाइल के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-l1",
+      "nodeId": "lift-l1",
+      "station": "district-court",
+      "level": "L1",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        885,
+        160
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift one floor above the street.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-l1-lower",
+      "nodeId": "lift-l1-lower",
+      "station": "district-court",
+      "level": "L1",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        885,
+        270
+      ],
+      "label": {
+        "en": "Lower Lift",
+        "mr": "खालची लिफ्ट",
+        "hi": "निचली लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lower lift one floor above the street.",
+        "mr": "तुम्ही खालची लिफ्ट जवळ आहात.",
+        "hi": "आप निचली लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-l1-left",
+      "nodeId": "escalator-l1-left",
+      "station": "district-court",
+      "level": "L1",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        280,
+        50
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at an escalator one floor above the street.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-l1-mid",
+      "nodeId": "escalator-l1-mid",
+      "station": "district-court",
+      "level": "L1",
+      "category": "stairs",
+      "line": "aqua",
+      "pin": [
+        700,
+        50
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator to the Aqua Line.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-l1-right",
+      "nodeId": "escalator-l1-right",
+      "station": "district-court",
+      "level": "L1",
+      "category": "stairs",
+      "line": "aqua",
+      "pin": [
+        1080,
+        50
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator to the Aqua Line platforms.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "platform-l2-ramwadi",
+      "nodeId": "platform-l2-ramwadi",
+      "station": "district-court",
+      "level": "L2",
+      "category": "station",
+      "line": "aqua",
+      "pin": [
+        500,
+        80
+      ],
+      "label": {
+        "en": "Ramwadi Platform",
+        "mr": "रामवाडी प्लॅटफॉर्म",
+        "hi": "रामवाड़ी प्लेटफ़ॉर्म"
+      },
+      "plainLanguageLocation": {
+        "en": "You have arrived at the Ramwadi platform on the Aqua Line.",
+        "mr": "तुम्ही रामवाडी प्लॅटफॉर्म जवळ आहात.",
+        "hi": "आप रामवाड़ी प्लेटफ़ॉर्म के पास हैं।"
+      }
+    },
+    {
+      "id": "platform-l2-vanaz",
+      "nodeId": "platform-l2-vanaz",
+      "station": "district-court",
+      "level": "L2",
+      "category": "station",
+      "line": "aqua",
+      "pin": [
+        500,
+        230
+      ],
+      "label": {
+        "en": "Vanaz Platform",
+        "mr": "वनाझ प्लॅटफॉर्म",
+        "hi": "वनाज़ प्लेटफ़ॉर्म"
+      },
+      "plainLanguageLocation": {
+        "en": "You have arrived at the Vanaz platform on the Aqua Line.",
+        "mr": "तुम्ही वनाझ प्लॅटफॉर्म जवळ आहात.",
+        "hi": "आप वनाज़ प्लेटफ़ॉर्म के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-l2-top",
+      "nodeId": "lift-l2-top",
+      "station": "district-court",
+      "level": "L2",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        660,
+        20
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift on the Aqua Line floor.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-l2-bottom",
+      "nodeId": "lift-l2-bottom",
+      "station": "district-court",
+      "level": "L2",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        660,
+        310
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lower lift on the Aqua Line floor.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-l2-top",
+      "nodeId": "escalator-l2-top",
+      "station": "district-court",
+      "level": "L2",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        280,
+        60
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator on the Aqua Line floor.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-l2-bottom",
+      "nodeId": "escalator-l2-bottom",
+      "station": "district-court",
+      "level": "L2",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        280,
+        270
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lower escalator on the Aqua Line floor.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-b1-exit",
+      "nodeId": "gate-b1-exit",
+      "station": "district-court",
+      "level": "B1",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        860,
+        555
+      ],
+      "label": {
+        "en": "Exit Gate",
+        "mr": "बाहेर पडण्याचे गेट",
+        "hi": "निकासी गेट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the exit gate below the street.",
+        "mr": "तुम्ही बाहेर पडण्याचे गेट जवळ आहात.",
+        "hi": "आप निकासी गेट के पास हैं।"
+      }
+    },
+    {
+      "id": "platform-b1-purple",
+      "nodeId": "platform-b1-purple",
+      "station": "district-court",
+      "level": "B1",
+      "category": "station",
+      "line": "purple",
+      "pin": [
+        400,
+        120
+      ],
+      "label": {
+        "en": "Purple Line Platform",
+        "mr": "पर्पल लाइन प्लॅटफॉर्म",
+        "hi": "पर्पल लाइन प्लेटफ़ॉर्म"
+      },
+      "plainLanguageLocation": {
+        "en": "You have arrived at the Purple Line platform.",
+        "mr": "तुम्ही पर्पल लाइन प्लॅटफॉर्म जवळ आहात.",
+        "hi": "आप पर्पल लाइन प्लेटफ़ॉर्म के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-b1",
+      "nodeId": "lift-b1",
+      "station": "district-court",
+      "level": "B1",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        950,
+        250
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift below the street.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-b1-up",
+      "nodeId": "escalator-b1-up",
+      "station": "district-court",
+      "level": "B1",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        900,
+        200
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator below the street.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-b1-down",
+      "nodeId": "escalator-b1-down",
+      "station": "district-court",
+      "level": "B1",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        950,
+        500
+      ],
+      "label": {
+        "en": "Escalator to exit",
+        "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
+        "hi": "निकासी की ओर एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator towards the exit.",
+        "mr": "तुम्ही प्रवेशद्वाराकडे एस्कॅलेटर जवळ आहात.",
+        "hi": "आप निकासी की ओर एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-b2-main",
+      "nodeId": "gate-b2-main",
+      "station": "district-court",
+      "level": "B2",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        200,
+        200
+      ],
+      "label": {
+        "en": "Main Exit",
+        "mr": "मुख्य प्रवेशद्वार",
+        "hi": "मुख्य निकासी"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the main exit on the Purple Line platform floor.",
+        "mr": "तुम्ही मुख्य प्रवेशद्वार जवळ आहात.",
+        "hi": "आप मुख्य निकासी के पास हैं।"
+      }
+    },
+    {
+      "id": "gate-b2-concourse",
+      "nodeId": "gate-b2-concourse",
+      "station": "district-court",
+      "level": "B2",
+      "category": "gate",
+      "line": "neutral",
+      "pin": [
+        1050,
+        200
+      ],
+      "label": {
+        "en": "Concourse Exit",
+        "mr": "कॉरिडोर प्रवेशद्वार",
+        "hi": "गलियारे की निकासी"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the exit towards the concourse.",
+        "mr": "तुम्ही कॉरिडोर प्रवेशद्वार जवळ आहात.",
+        "hi": "आप गलियारे की निकासी के पास हैं।"
+      }
+    },
+    {
+      "id": "platform-b2-swargate",
+      "nodeId": "platform-b2-swargate",
+      "station": "district-court",
+      "level": "B2",
+      "category": "station",
+      "line": "purple",
+      "pin": [
+        600,
+        115
+      ],
+      "label": {
+        "en": "Swargate Platform",
+        "mr": "स्वारगेट प्लॅटफॉर्म",
+        "hi": "स्वारगेट प्लेटफ़ॉर्म"
+      },
+      "plainLanguageLocation": {
+        "en": "You have arrived at the Swargate platform.",
+        "mr": "तुम्ही स्वारगेट प्लॅटफॉर्म जवळ आहात.",
+        "hi": "आप स्वारगेट प्लेटफ़ॉर्म के पास हैं।"
+      }
+    },
+    {
+      "id": "platform-b2-pcmc",
+      "nodeId": "platform-b2-pcmc",
+      "station": "district-court",
+      "level": "B2",
+      "category": "station",
+      "line": "purple",
+      "pin": [
+        600,
+        290
+      ],
+      "label": {
+        "en": "PCMC Platform",
+        "mr": "पीसीएमसी प्लॅटफॉर्म",
+        "hi": "पीसीएमसी प्लेटफ़ॉर्म"
+      },
+      "plainLanguageLocation": {
+        "en": "You have arrived at the PCMC platform.",
+        "mr": "तुम्ही पीसीएमसी प्लॅटफॉर्म जवळ आहात.",
+        "hi": "आप पीसीएमसी प्लेटफ़ॉर्म के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-b2-left",
+      "nodeId": "lift-b2-left",
+      "station": "district-court",
+      "level": "B2",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        200,
+        200
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift on the Purple Line platform floor.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "lift-b2-right",
+      "nodeId": "lift-b2-right",
+      "station": "district-court",
+      "level": "B2",
+      "category": "lift",
+      "line": "neutral",
+      "pin": [
+        1030,
+        200
+      ],
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the lift towards the concourse.",
+        "mr": "तुम्ही लिफ्ट जवळ आहात.",
+        "hi": "आप लिफ्ट के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-b2-left",
+      "nodeId": "escalator-b2-left",
+      "station": "district-court",
+      "level": "B2",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        400,
+        200
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator on the Purple Line platform floor.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    },
+    {
+      "id": "escalator-b2-right",
+      "nodeId": "escalator-b2-right",
+      "station": "district-court",
+      "level": "B2",
+      "category": "stairs",
+      "line": "neutral",
+      "pin": [
+        850,
+        200
+      ],
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      },
+      "plainLanguageLocation": {
+        "en": "You are at the escalator towards the concourse.",
+        "mr": "तुम्ही एस्कॅलेटर जवळ आहात.",
+        "hi": "आप एस्केलेटर के पास हैं।"
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gate-g-main",
+      "station": "district-court",
+      "level": "G",
+      "x": 1105,
+      "y": 235,
+      "kind": "landmark",
+      "label": {
+        "en": "Entry / Exit Gate",
+        "mr": "प्रवेश / बाहेर पडण्याचे गेट",
+        "hi": "प्रवेश / निकासी गेट"
+      }
+    },
+    {
+      "id": "gate-g-left",
+      "station": "district-court",
+      "level": "G",
+      "x": 30,
+      "y": 566,
+      "kind": "landmark",
+      "label": {
+        "en": "Side Entry Gate",
+        "mr": "बाजूचे प्रवेशद्वार",
+        "hi": "साइड प्रवेश द्वार"
+      }
+    },
+    {
+      "id": "gate-g-exit",
+      "station": "district-court",
+      "level": "G",
+      "x": 1140,
+      "y": 735,
+      "kind": "landmark",
+      "label": {
+        "en": "Street Exit Gate",
+        "mr": "रस्त्यावरील बाहेर पडण्याचे गेट",
+        "hi": "सड़क स्तर की निकासी"
+      }
+    },
+    {
+      "id": "ticket-g-fare",
+      "station": "district-court",
+      "level": "G",
+      "x": 500,
+      "y": 720,
+      "kind": "landmark",
+      "label": {
+        "en": "Fare Gates",
+        "mr": "टर्नस्टाइल",
+        "hi": "टर्नस्टाइल"
+      }
+    },
+    {
+      "id": "ticket-g-enquiry",
+      "station": "district-court",
+      "level": "G",
+      "x": 493,
+      "y": 480,
+      "kind": "landmark",
+      "label": {
+        "en": "Ticket / Enquiry Desk",
+        "mr": "तिकीट / चौकशी कक्ष",
+        "hi": "टिकट / सूचना कक्ष"
+      }
+    },
+    {
+      "id": "lift-g",
+      "station": "district-court",
+      "level": "G",
+      "x": 296,
+      "y": 488,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "stairs-g",
+      "station": "district-court",
+      "level": "G",
+      "x": 950,
+      "y": 470,
+      "kind": "landmark",
+      "label": {
+        "en": "Stairs",
+        "mr": "पायऱ्या",
+        "hi": "सीढ़ियाँ"
+      }
+    },
+    {
+      "id": "escalator-g-down",
+      "station": "district-court",
+      "level": "G",
+      "x": 860,
+      "y": 495,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator down",
+        "mr": "खाली जाणारे एस्कॅलेटर",
+        "hi": "नीचे जाने वाला एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-g-up",
+      "station": "district-court",
+      "level": "G",
+      "x": 820,
+      "y": 340,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator up",
+        "mr": "वर जाणारे एस्कॅलेटर",
+        "hi": "ऊपर जाने वाला एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-g-low",
+      "station": "district-court",
+      "level": "G",
+      "x": 820,
+      "y": 720,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator to exit",
+        "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
+        "hi": "निकासी की ओर एस्केलेटर"
+      }
+    },
+    {
+      "id": "gate-l1",
+      "station": "district-court",
+      "level": "L1",
+      "x": 5,
+      "y": 260,
+      "kind": "landmark",
+      "label": {
+        "en": "Entry / Exit Gate",
+        "mr": "प्रवेश / बाहेर पडण्याचे गेट",
+        "hi": "प्रवेश / निकासी गेट"
+      }
+    },
+    {
+      "id": "ticket-l1",
+      "station": "district-court",
+      "level": "L1",
+      "x": 1230,
+      "y": 160,
+      "kind": "landmark",
+      "label": {
+        "en": "Fare Gates",
+        "mr": "टर्नस्टाइल",
+        "hi": "टर्नस्टाइल"
+      }
+    },
+    {
+      "id": "lift-l1",
+      "station": "district-court",
+      "level": "L1",
+      "x": 885,
+      "y": 160,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "lift-l1-lower",
+      "station": "district-court",
+      "level": "L1",
+      "x": 885,
+      "y": 270,
+      "kind": "landmark",
+      "label": {
+        "en": "Lower Lift",
+        "mr": "खालची लिफ्ट",
+        "hi": "निचली लिफ्ट"
+      }
+    },
+    {
+      "id": "escalator-l1-left",
+      "station": "district-court",
+      "level": "L1",
+      "x": 280,
+      "y": 50,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-l1-mid",
+      "station": "district-court",
+      "level": "L1",
+      "x": 700,
+      "y": 50,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-l1-right",
+      "station": "district-court",
+      "level": "L1",
+      "x": 1080,
+      "y": 50,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "platform-l2-ramwadi",
+      "station": "district-court",
+      "level": "L2",
+      "x": 500,
+      "y": 80,
+      "kind": "landmark",
+      "label": {
+        "en": "Ramwadi Platform",
+        "mr": "रामवाडी प्लॅटफॉर्म",
+        "hi": "रामवाड़ी प्लेटफ़ॉर्म"
+      }
+    },
+    {
+      "id": "platform-l2-vanaz",
+      "station": "district-court",
+      "level": "L2",
+      "x": 500,
+      "y": 230,
+      "kind": "landmark",
+      "label": {
+        "en": "Vanaz Platform",
+        "mr": "वनाझ प्लॅटफॉर्म",
+        "hi": "वनाज़ प्लेटफ़ॉर्म"
+      }
+    },
+    {
+      "id": "lift-l2-top",
+      "station": "district-court",
+      "level": "L2",
+      "x": 660,
+      "y": 20,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "lift-l2-bottom",
+      "station": "district-court",
+      "level": "L2",
+      "x": 660,
+      "y": 310,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "escalator-l2-top",
+      "station": "district-court",
+      "level": "L2",
+      "x": 280,
+      "y": 60,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-l2-bottom",
+      "station": "district-court",
+      "level": "L2",
+      "x": 280,
+      "y": 270,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "gate-b1-exit",
+      "station": "district-court",
+      "level": "B1",
+      "x": 860,
+      "y": 555,
+      "kind": "landmark",
+      "label": {
+        "en": "Exit Gate",
+        "mr": "बाहेर पडण्याचे गेट",
+        "hi": "निकासी गेट"
+      }
+    },
+    {
+      "id": "platform-b1-purple",
+      "station": "district-court",
+      "level": "B1",
+      "x": 400,
+      "y": 120,
+      "kind": "landmark",
+      "label": {
+        "en": "Purple Line Platform",
+        "mr": "पर्पल लाइन प्लॅटफॉर्म",
+        "hi": "पर्पल लाइन प्लेटफ़ॉर्म"
+      }
+    },
+    {
+      "id": "lift-b1",
+      "station": "district-court",
+      "level": "B1",
+      "x": 950,
+      "y": 250,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "escalator-b1-up",
+      "station": "district-court",
+      "level": "B1",
+      "x": 900,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-b1-down",
+      "station": "district-court",
+      "level": "B1",
+      "x": 950,
+      "y": 500,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator to exit",
+        "mr": "प्रवेशद्वाराकडे एस्कॅलेटर",
+        "hi": "निकासी की ओर एस्केलेटर"
+      }
+    },
+    {
+      "id": "gate-b2-main",
+      "station": "district-court",
+      "level": "B2",
+      "x": 200,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Main Exit",
+        "mr": "मुख्य प्रवेशद्वार",
+        "hi": "मुख्य निकासी"
+      }
+    },
+    {
+      "id": "gate-b2-concourse",
+      "station": "district-court",
+      "level": "B2",
+      "x": 1050,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Concourse Exit",
+        "mr": "कॉरिडोर प्रवेशद्वार",
+        "hi": "गलियारे की निकासी"
+      }
+    },
+    {
+      "id": "platform-b2-swargate",
+      "station": "district-court",
+      "level": "B2",
+      "x": 600,
+      "y": 115,
+      "kind": "landmark",
+      "label": {
+        "en": "Swargate Platform",
+        "mr": "स्वारगेट प्लॅटफॉर्म",
+        "hi": "स्वारगेट प्लेटफ़ॉर्म"
+      }
+    },
+    {
+      "id": "platform-b2-pcmc",
+      "station": "district-court",
+      "level": "B2",
+      "x": 600,
+      "y": 290,
+      "kind": "landmark",
+      "label": {
+        "en": "PCMC Platform",
+        "mr": "पीसीएमसी प्लॅटफॉर्म",
+        "hi": "पीसीएमसी प्लेटफ़ॉर्म"
+      }
+    },
+    {
+      "id": "lift-b2-left",
+      "station": "district-court",
+      "level": "B2",
+      "x": 200,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "lift-b2-right",
+      "station": "district-court",
+      "level": "B2",
+      "x": 1030,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Lift",
+        "mr": "लिफ्ट",
+        "hi": "लिफ्ट"
+      }
+    },
+    {
+      "id": "escalator-b2-left",
+      "station": "district-court",
+      "level": "B2",
+      "x": 400,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "escalator-b2-right",
+      "station": "district-court",
+      "level": "B2",
+      "x": 850,
+      "y": 200,
+      "kind": "landmark",
+      "label": {
+        "en": "Escalator",
+        "mr": "एस्कॅलेटर",
+        "hi": "एस्केलेटर"
+      }
+    },
+    {
+      "id": "l2-north-walk",
+      "station": "district-court",
+      "level": "L2",
+      "x": 660,
+      "y": 80,
+      "kind": "corridor"
+    },
+    {
+      "id": "l2-south-walk",
+      "station": "district-court",
+      "level": "L2",
+      "x": 660,
+      "y": 230,
+      "kind": "corridor"
+    },
+    {
+      "id": "l1-spine-west",
+      "station": "district-court",
+      "level": "L1",
+      "x": 280,
+      "y": 120,
+      "kind": "corridor"
+    },
+    {
+      "id": "l1-spine-mid",
+      "station": "district-court",
+      "level": "L1",
+      "x": 700,
+      "y": 120,
+      "kind": "corridor"
+    },
+    {
+      "id": "l1-spine-lift",
+      "station": "district-court",
+      "level": "L1",
+      "x": 800,
+      "y": 120,
+      "kind": "corridor"
+    },
+    {
+      "id": "l1-spine-east",
+      "station": "district-court",
+      "level": "L1",
+      "x": 1080,
+      "y": 120,
+      "kind": "corridor"
+    },
+    {
+      "id": "g-spine-east",
+      "station": "district-court",
+      "level": "G",
+      "x": 1105,
+      "y": 400,
+      "kind": "corridor"
+    },
+    {
+      "id": "g-spine-mid",
+      "station": "district-court",
+      "level": "G",
+      "x": 820,
+      "y": 400,
+      "kind": "corridor"
+    },
+    {
+      "id": "g-spine-west",
+      "station": "district-court",
+      "level": "G",
+      "x": 296,
+      "y": 400,
+      "kind": "corridor"
+    },
+    {
+      "id": "g-south-hub",
+      "station": "district-court",
+      "level": "G",
+      "x": 820,
+      "y": 620,
+      "kind": "corridor"
+    },
+    {
+      "id": "g-exit-corner",
+      "station": "district-court",
+      "level": "G",
+      "x": 1140,
+      "y": 620,
+      "kind": "corridor"
+    },
+    {
+      "id": "b1-spine-west",
+      "station": "district-court",
+      "level": "B1",
+      "x": 400,
+      "y": 220,
+      "kind": "corridor"
+    },
+    {
+      "id": "b1-spine-east",
+      "station": "district-court",
+      "level": "B1",
+      "x": 950,
+      "y": 220,
+      "kind": "corridor"
+    },
+    {
+      "id": "b1-south-corner",
+      "station": "district-court",
+      "level": "B1",
+      "x": 980,
+      "y": 555,
+      "kind": "corridor"
+    }
+  ],
+  "edges": [
+    {
+      "from": "escalator-l2-top",
+      "to": "platform-l2-ramwadi",
+      "mode": "walk",
+      "cost": 6,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-l2-ramwadi",
+      "to": "l2-north-walk",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "l2-north-walk",
+      "to": "lift-l2-top",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l2-bottom",
+      "to": "platform-l2-vanaz",
+      "mode": "walk",
+      "cost": 6,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-l2-vanaz",
+      "to": "l2-south-walk",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "l2-south-walk",
+      "to": "lift-l2-bottom",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "gate-l1",
+      "to": "l1-spine-west",
+      "mode": "walk",
+      "cost": 8,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l1-left",
+      "to": "l1-spine-west",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "l1-spine-west",
+      "to": "l1-spine-mid",
+      "mode": "walk",
+      "cost": 11,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l1-mid",
+      "to": "l1-spine-mid",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "l1-spine-mid",
+      "to": "l1-spine-lift",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "l1-spine-lift",
+      "to": "lift-l1",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-l1",
+      "to": "lift-l1-lower",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "l1-spine-lift",
+      "to": "l1-spine-east",
+      "mode": "walk",
+      "cost": 7,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l1-right",
+      "to": "l1-spine-east",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "l1-spine-east",
+      "to": "ticket-l1",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "gate-g-main",
+      "to": "g-spine-east",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-east",
+      "to": "g-spine-mid",
+      "mode": "walk",
+      "cost": 7,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-g-up",
+      "to": "g-spine-mid",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-g-down",
+      "to": "g-spine-mid",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "stairs-g",
+      "to": "g-spine-mid",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-mid",
+      "to": "g-spine-west",
+      "mode": "walk",
+      "cost": 13,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-west",
+      "to": "lift-g",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-west",
+      "to": "gate-g-left",
+      "mode": "walk",
+      "cost": 8,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-west",
+      "to": "ticket-g-enquiry",
+      "mode": "walk",
+      "cost": 5,
+      "bidirectional": true
+    },
+    {
+      "from": "ticket-g-enquiry",
+      "to": "g-spine-mid",
+      "mode": "walk",
+      "cost": 8,
+      "bidirectional": true
+    },
+    {
+      "from": "ticket-g-enquiry",
+      "to": "ticket-g-fare",
+      "mode": "walk",
+      "cost": 6,
+      "bidirectional": true
+    },
+    {
+      "from": "ticket-g-fare",
+      "to": "escalator-g-low",
+      "mode": "walk",
+      "cost": 8,
+      "bidirectional": true
+    },
+    {
+      "from": "g-spine-mid",
+      "to": "g-south-hub",
+      "mode": "walk",
+      "cost": 6,
+      "bidirectional": true
+    },
+    {
+      "from": "g-south-hub",
+      "to": "escalator-g-low",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "g-south-hub",
+      "to": "g-exit-corner",
+      "mode": "walk",
+      "cost": 8,
+      "bidirectional": true
+    },
+    {
+      "from": "g-exit-corner",
+      "to": "gate-g-exit",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-b1-purple",
+      "to": "b1-spine-west",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "b1-spine-west",
+      "to": "b1-spine-east",
+      "mode": "walk",
+      "cost": 14,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b1-up",
+      "to": "b1-spine-east",
+      "mode": "walk",
+      "cost": 1,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-b1",
+      "to": "b1-spine-east",
+      "mode": "walk",
+      "cost": 1,
+      "bidirectional": true
+    },
+    {
+      "from": "b1-spine-east",
+      "to": "escalator-b1-down",
+      "mode": "walk",
+      "cost": 7,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b1-down",
+      "to": "b1-south-corner",
+      "mode": "walk",
+      "cost": 2,
+      "bidirectional": true
+    },
+    {
+      "from": "b1-south-corner",
+      "to": "gate-b1-exit",
+      "mode": "walk",
+      "cost": 3,
+      "bidirectional": true
+    },
+    {
+      "from": "gate-b2-main",
+      "to": "lift-b2-left",
+      "mode": "walk",
+      "cost": 1,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-b2-left",
+      "to": "escalator-b2-left",
+      "mode": "walk",
+      "cost": 5,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b2-left",
+      "to": "platform-b2-swargate",
+      "mode": "walk",
+      "cost": 5,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b2-left",
+      "to": "platform-b2-pcmc",
+      "mode": "walk",
+      "cost": 5,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-b2-swargate",
+      "to": "platform-b2-pcmc",
+      "mode": "walk",
+      "cost": 4,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-b2-swargate",
+      "to": "escalator-b2-right",
+      "mode": "walk",
+      "cost": 7,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-b2-pcmc",
+      "to": "escalator-b2-right",
+      "mode": "walk",
+      "cost": 7,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b2-right",
+      "to": "lift-b2-right",
+      "mode": "walk",
+      "cost": 5,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-b2-right",
+      "to": "gate-b2-concourse",
+      "mode": "walk",
+      "cost": 1,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-l2-top",
+      "to": "lift-l1",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-l2-bottom",
+      "to": "lift-l1",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l2-top",
+      "to": "escalator-l1-left",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l2-bottom",
+      "to": "escalator-l1-left",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l2-top",
+      "to": "escalator-l1-right",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-l1",
+      "to": "lift-g",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-l1-lower",
+      "to": "lift-g",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-l1-mid",
+      "to": "escalator-g-up",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-g",
+      "to": "lift-b1",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-g-down",
+      "to": "escalator-b1-up",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "stairs-g",
+      "to": "escalator-b1-up",
+      "mode": "stairs",
+      "cost": 24,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-g-low",
+      "to": "escalator-b1-down",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-b1",
+      "to": "lift-b2-left",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "lift-b1",
+      "to": "lift-b2-right",
+      "mode": "lift",
+      "cost": 25,
+      "bidirectional": true
+    },
+    {
+      "from": "platform-b1-purple",
+      "to": "escalator-b2-left",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    },
+    {
+      "from": "escalator-b1-up",
+      "to": "escalator-b2-right",
+      "mode": "escalator",
+      "cost": 18,
+      "bidirectional": true
+    }
+  ]
+}

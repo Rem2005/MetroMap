@@ -75,8 +75,8 @@ export default function MapViewer({
     root.querySelector('#path-start')?.remove();
     root.querySelectorAll('path[id^="path-"]').forEach((path) => path.classList.remove('active'));
 
-    if (step?.isStart) {
-      if (step.pathPoints && step.pathPoints.length > 1) {
+    if (step?.pathPoints) {
+      if (step.pathPoints.length > 1) {
         const svgRoot = root.querySelector('svg');
         if (!svgRoot) return;
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');

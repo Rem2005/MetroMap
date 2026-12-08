@@ -1120,8 +1120,8 @@ export default function IsometricStation3D({
           const xz = svgToWorldXZ(cur.pin[0], cur.pin[1], cur.level);
           const curY = floorYFor(cur.level) + 0.45;
 
-          // V2 Step 1 orthogonal pathPoints polyline on the starting floor
-          if (curVisible && cur.isStart && cur.pathPoints && cur.pathPoints.length > 1) {
+          // V2 orthogonal pathPoints polyline on each floor
+          if (curVisible && cur.pathPoints && cur.pathPoints.length > 1) {
             routeSegments.push(
               cur.pathPoints.map(([px, py]) => {
                 const ptXZ = svgToWorldXZ(px, py, cur.level);
@@ -1140,10 +1140,12 @@ export default function IsometricStation3D({
           const nxtXZ = svgToWorldXZ(nxt.pin[0], nxt.pin[1], nxt.level);
 
           if (nxt.level === cur.level) {
-            routeSegments.push([
-              { x: xz.x, y: curY, z: xz.z },
-              { x: nxtXZ.x, y: nxtY, z: nxtXZ.z },
-            ]);
+            if (!cur.pathPoints || cur.pathPoints.length <= 1) {
+              routeSegments.push([
+                { x: xz.x, y: curY, z: xz.z },
+                { x: nxtXZ.x, y: nxtY, z: nxtXZ.z },
+              ]);
+            }
           } else {
             const trans = getFloorTransition3D(station, cur.level, nxt.level, liftFirst);
             const seg: Vec3[] = [];
