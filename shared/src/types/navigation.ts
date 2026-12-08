@@ -115,3 +115,25 @@ export interface GraphValidationError {
   code: string;
   message: string;
 }
+
+export interface AiLocalizationResult {
+  detectedStation: StationId;
+  detectedLevel: LevelId;
+  matchedLandmarkId: string | null;
+  confidence: number;
+  plainLanguageLocation: string;
+  warning: string | null;
+  feederTip: string | null;
+}
+
+export interface ResolvedLocalization {
+  stationId: StationId;
+  level: LevelId;
+  landmark: StationLandmark;
+  confidence: number;
+  uncertain: boolean;
+  plainLanguageLocation: string;
+  warning: string | null;
+  feederTip: string | null;
+}
+

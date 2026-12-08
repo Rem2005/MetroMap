@@ -73,12 +73,27 @@ function App() {
       destination,
       liftFirst: lift,
       language: lang,
+      landmarkId,
       ...(imageBase64 ? { imageBase64 } : {}),
       ...(query ? { query } : {}),
     }, landmarkId);
     if (id !== requestId.current) return;
     setBusy(false);
-    applyRoute(result.route, result.source, mapStepsFor(landmarkId, destination, lift));
+
+    const detected = result.route.detectedLandmarkId;
+    const resolvedLandmarkId = detected && landmarkList.some((item) => item.id === detected)
+      ? detected
+      : landmarkId;
+    if (resolvedLandmarkId !== landmarkId) {
+      setLandmarkId(resolvedLandmarkId);
+    }
+    const resolvedLevel = result.route.detectedLevel || landmarkList.find((item) => item.id === resolvedLandmarkId)?.level;
+    if (resolvedLevel) {
+      setPickFloor(resolvedLevel);
+    }
+
+    const nextSteps = result.route.mapSteps ?? mapStepsFor(resolvedLandmarkId, destination, lift);
+    applyRoute(result.route, result.source, nextSteps);
   };
 
   // Toggle and language changes must recalculate the displayed route immediately,
@@ -94,14 +109,20 @@ function App() {
     setLiftFirst(next);
     if (!route) return;
     refreshRouteLocally(next, language);
-    if (navigator.onLine) void runNavigation(undefined, `I want to go to ${labelFor(destination, language)}.`, { liftFirst: next });
+    if (navigator.onLine) {
+      const location = landmarkLabel(landmarkId, language);
+      void runNavigation(undefined, `I am at ${location} and want to go to ${labelFor(destination, language)}.`, { liftFirst: next });
+    }
   };
 
   const changeLanguage = (next: Language) => {
     setLanguage(next);
     if (!route) return;
     refreshRouteLocally(liftFirst, next);
-    if (navigator.onLine) void runNavigation(undefined, `I want to go to ${labelFor(destination, next)}.`, { language: next });
+    if (navigator.onLine) {
+      const location = landmarkLabel(landmarkId, next);
+      void runNavigation(undefined, `I am at ${location} and want to go to ${labelFor(destination, next)}.`, { language: next });
+    }
   };
 
   const showRoute = () => {

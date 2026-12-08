@@ -4,6 +4,7 @@ import type { StationGraph } from './types/navigation';
 export * from './types/navigation';
 export * from './navigation/graphRouter';
 export * from './navigation/graphValidator';
+export * from './navigation/localizationResolver';
 
 export const districtCourtGraph = districtCourtJson as StationGraph;
 

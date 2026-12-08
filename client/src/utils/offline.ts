@@ -77,11 +77,23 @@ export interface NavigatePayload {
   destination: string;
   liftFirst: boolean;
   language: Language;
+  landmarkId?: string;
 }
 
 export interface RouteResult {
   route: NavigationResponse;
   source: 'ai' | 'offline';
+}
+
+function resolveLandmarkFromResponse(aiRoute: NavigationResponse, fallbackLandmarkId: string): string {
+  if (
+    aiRoute.detectedLandmarkId &&
+    districtCourtGraph.landmarks.some((item) => item.id === aiRoute.detectedLandmarkId)
+  ) {
+    return aiRoute.detectedLandmarkId;
+  }
+  const byLevel = districtCourtGraph.landmarks.find((item) => item.level === aiRoute.detectedLevel);
+  return byLevel?.id ?? fallbackLandmarkId;
 }
 
 export async function requestRoute(payload: NavigatePayload, landmarkId: string): Promise<RouteResult> {
@@ -102,24 +114,37 @@ export async function requestRoute(payload: NavigatePayload, landmarkId: string)
     const response = await fetch('/api/navigate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, landmarkId: payload.landmarkId ?? landmarkId }),
       signal: controller.signal,
     });
     if (!response.ok) {
       throw new Error(`Navigation failed: ${response.status}`);
     }
     const aiRoute = (await response.json()) as NavigationResponse;
-    if (!Array.isArray(aiRoute.steps)) {
+    if (typeof aiRoute.detectedLevel !== 'string') {
       throw new Error('Invalid route response');
     }
+    const resolvedLandmarkId = resolveLandmarkFromResponse(aiRoute, landmarkId);
     const localComputed = computeGraphRoute(
       districtCourtGraph,
-      landmarkId,
+      resolvedLandmarkId,
       payload.destination,
       payload.liftFirst,
       payload.language,
     );
-    const route = { ...aiRoute, routeId: localComputed.route.routeId };
+    const route: NavigationResponse = {
+      ...localComputed.route,
+      detectedStation: localComputed.route.detectedStation,
+      detectedLevel: localComputed.route.detectedLevel,
+      detectedLandmarkId: resolvedLandmarkId,
+      ...(typeof aiRoute.confidence === 'number' ? { confidence: aiRoute.confidence } : {}),
+      plainLanguageLocation:
+        typeof aiRoute.plainLanguageLocation === 'string' && aiRoute.plainLanguageLocation.trim()
+          ? aiRoute.plainLanguageLocation
+          : localComputed.route.plainLanguageLocation,
+      warning: aiRoute.warning ?? localComputed.route.warning,
+      feederTip: aiRoute.feederTip ?? localComputed.route.feederTip,
+    };
     saveRoute(route);
     return { route, source: 'ai' };
   } catch {
