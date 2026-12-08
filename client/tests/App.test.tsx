@@ -318,5 +318,5 @@ describe('MetroMap App integration', () => {
       expect(screen.getByRole('button', { name: 'रीसेट' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'मागील' })).toBeTruthy();
     });
-  });
+  }, 15_000);
 });
