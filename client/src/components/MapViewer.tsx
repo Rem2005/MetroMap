@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { levelsFor, type Language, type MapStep } from '../utils/offline';
 import { strings } from '../utils/i18n';
+import ErrorBoundary from './ErrorBoundary';
 import IsometricStation3D from './IsometricStation3D';
 
 interface Props {
@@ -161,19 +162,21 @@ export default function MapViewer({
 
       {viewMode === '3d' ? (
         <div className="mt-3">
-          <IsometricStation3D
-            language={language}
-            station={station}
-            level={level}
-            step={hasRoute ? step : null}
-            mapSteps={mapSteps}
-            activeStep={activeStep}
-            liftFirst={liftFirst}
-            hasRoute={hasRoute}
-            onLevelChange={onLevelChange}
-            onStepSelect={onStepSelect}
-            onSelectLandmark={onSelectLandmark}
-          />
+          <ErrorBoundary fallbackTitle="3D Map unavailable" fallbackMessage="Switch back to 2D Floor view to continue navigating.">
+            <IsometricStation3D
+              language={language}
+              station={station}
+              level={level}
+              step={hasRoute ? step : null}
+              mapSteps={mapSteps}
+              activeStep={activeStep}
+              liftFirst={liftFirst}
+              hasRoute={hasRoute}
+              onLevelChange={onLevelChange}
+              onStepSelect={onStepSelect}
+              onSelectLandmark={onSelectLandmark}
+            />
+          </ErrorBoundary>
         </div>
       ) : (
         <>

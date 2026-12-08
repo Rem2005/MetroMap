@@ -4,14 +4,25 @@ import { createApp } from '../app';
 import type { VisionLocalizer } from '../ai/visionLocalizer';
 
 describe('Express API Integration Tests', () => {
-  it('GET /api/health returns 200 ok with Helmet security headers', async () => {
+  it('GET /api/health returns 200 ok with aiConfigured flag and Helmet security headers', async () => {
     const app = createApp({
       localizer: { isConfigured: false, localize: vi.fn() },
     });
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('ok');
+    expect(res.body.aiConfigured).toBe(false);
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-request-id']).toBeTruthy();
+  });
+
+  it('GET /api/unknown returns 404 JSON instead of SPA index.html', async () => {
+    const app = createApp({
+      localizer: { isConfigured: false, localize: vi.fn() },
+    });
+    const res = await request(app).get('/api/unknown');
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe('API route not found');
   });
 
   it('POST /api/navigate returns 400 on invalid destination or spoofed image', async () => {

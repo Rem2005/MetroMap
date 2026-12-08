@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["index.ts", "app.ts", "gemini.ts", "navigationService.ts", "ai/**/*.ts", "validation/**/*.ts"]
+  "include": ["index.ts", "app.ts", "gemini.ts", "navigationService.ts", "ai/**/*.ts", "infrastructure/**/*.ts", "validation/**/*.ts"]
 }

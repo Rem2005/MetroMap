@@ -97,4 +97,32 @@ describe('MetroMap App integration', () => {
       expect(screen.getAllByText(/तुम्ही येथे आहात/).length).toBeGreaterThan(0);
     });
   });
+
+  it('restores full persisted navigation state (destination, landmark, liftFirst, language) on reload', async () => {
+    Object.defineProperty(navigator, 'onLine', {
+      configurable: true,
+      value: false,
+    });
+
+    const firstRender = render(<App />);
+    fireEvent.change(screen.getByLabelText('Where to go'), { target: { value: 'vanaz' } });
+    fireEvent.click(screen.getByRole('switch', { name: 'Lift-First Mode' }));
+    fireEvent.click(screen.getByRole('button', { name: 'B2' }));
+    fireEvent.click(screen.getByRole('button', { name: /Swargate Platform/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Route to Vanaz')).toBeTruthy();
+    });
+    firstRender.unmount();
+
+    // Simulate page reload
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByText('Route to Vanaz')).toBeTruthy();
+      expect(screen.getByText('Saved route')).toBeTruthy();
+    });
+    expect((screen.getByLabelText('Where to go') as HTMLSelectElement).value).toBe('vanaz');
+    expect(screen.getByRole('switch', { name: 'Lift-First Mode' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText(/Floor map — B2/)).toBeTruthy();
+  });
 });

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { GeminiVisionLocalizer } from './ai/geminiLocalizer';
 import type { VisionLocalizer } from './ai/visionLocalizer';
+import { logger } from './infrastructure/logger';
 import { NavigationService, NavigationServiceError, type RouteCache } from './navigationService';
 import { validateNavigatePayload } from './validation/navigateRequest';
 
@@ -11,8 +12,10 @@ export function createNavigateHandler(cache: RouteCache, localizer: VisionLocali
   const service = new NavigationService(localizer, cache, TIMEOUT_MS);
 
   return async (req: Request, res: Response) => {
+    const requestId = res.locals.requestId as string | undefined;
     const validated = validateNavigatePayload(req.body);
     if (!validated.ok) {
+      logger.warn({ requestId, reason: validated.error }, 'Invalid /api/navigate payload');
       return res.status(400).json({ error: validated.error });
     }
 
@@ -21,12 +24,13 @@ export function createNavigateHandler(cache: RouteCache, localizer: VisionLocali
       return res.json(response);
     } catch (error) {
       if (error instanceof NavigationServiceError) {
-        if (error.statusCode >= 500 && error.causeError) {
-          console.error('Gemini navigation failed:', error.causeError);
-        }
+        logger.error(
+          { requestId, statusCode: error.statusCode, err: error.causeError },
+          error.message,
+        );
         return res.status(error.statusCode).json({ error: error.message });
       }
-      console.error('Unexpected navigation error:', error);
+      logger.error({ requestId, err: error }, 'Unexpected navigation error');
       return res.status(502).json({ error: 'Navigation unavailable' });
     }
   };

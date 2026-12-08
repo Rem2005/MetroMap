@@ -46,8 +46,6 @@ export interface Strings {
   cameraError: string;
   compressError: string;
   voiceUnsupported: string;
-  mainPageTab: string;
-  map3dTab: string;
   view3d: string;
   view2d: string;
   allLevels: string;
@@ -114,8 +112,6 @@ const en: Strings = {
   cameraError: 'Could not read that photo. Try another one.',
   compressError: 'Could not shrink that photo. Try another one.',
   voiceUnsupported: 'Voice input is not supported in this browser',
-  mainPageTab: 'Wayfinding & 2D Map',
-  map3dTab: '3D Station Map',
   view3d: '3D Isometric',
   view2d: '2D Floor',
   allLevels: 'Nearby Floors',
@@ -182,8 +178,6 @@ const mr: Strings = {
   cameraError: 'हा फोटो वाचता आला नाही. दुसरा प्रयत्न करा.',
   compressError: 'हा फोटो लहान करता आला नाही. दुसरा प्रयत्न करा.',
   voiceUnsupported: 'या ब्राउझरमध्ये वॉइस इनपुट समर्थित नाही',
-  mainPageTab: 'मार्गदर्शन व 2D नकाशा',
-  map3dTab: '3D स्टेशन नकाशा',
   view3d: '3D आयसोमेट्रिक',
   view2d: '2D नकाशा',
   allLevels: 'जवळचे मजले',
@@ -250,8 +244,6 @@ const hi: Strings = {
   cameraError: 'यह फ़ोटो पढ़ी नहीं जा सकी। दूसरी आज़माएँ।',
   compressError: 'इस फ़ोटो का आकार छोटा नहीं किया जा सका। दूसरी आज़माएँ।',
   voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है',
-  mainPageTab: 'मार्गदर्शन व 2D नक्शा',
-  map3dTab: '3D स्टेशन नक्शा',
   view3d: '3D आइसोमेट्रिक',
   view2d: '2D नक्शा',
   allLevels: 'आसपास की मंज़िलें',
