@@ -2,8 +2,8 @@
 
 **Audit Date:** 2026-12-08  
 **Audited Baseline:** Commit `fe8852b` (post-P2)  
-**Scope:** Forensic comparison of `shared/src/data/district-court.json`, `client/public/maps/district-court-*.svg`, `client/public/index-legend.svg`, and `client/src/data/stationModels3d.ts` to evaluate real-world physical usability vs. mathematical graph validity.  
-**Rule:** Audit-only; no source code or station data modified. Authoritative MahaMetro architectural drawings / physical site surveys were not available in-repo, and every gap requiring physical verification is explicitly flagged.
+**Post-Remediation Update:** 2026-12-08 (resolved in `1a2a294` & `12c617f` — Schema v2 zones/accessibility, verified `L1`/`G`/`B1`/`B2` coordinates & labels, shared 2D/3D coordinate layer; items requiring physical survey remain explicitly preserved as unverified)  
+**Scope:** Forensic comparison of `shared/src/data/district-court.json`, `client/public/maps/district-court-*.svg`, `client/public/index-legend.svg`, and `client/src/data/stationModels3d.ts` to evaluate real-world physical usability vs. mathematical graph validity.
 
 ---
 

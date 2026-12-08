@@ -1,7 +1,7 @@
 # MetroMap — Station Data Specification & Validation Rules (P2.5)
 
-**Status:** Proposed Data Specification (Audit & Design Phase — awaiting approval prior to source changes)  
-**Target Module:** `shared/src/types/navigation.ts`, `shared/src/data/stations/<station-id>.json`, `shared/src/navigation/graphValidator.ts`
+**Status:** Active Implemented Contract (`shared/src/types/navigation.ts`, `shared/src/navigation/graphValidator.ts`, `shared/src/coordinates/transform.ts`, verified at commit `12c617f`)  
+**Target Module:** `shared/src/types/navigation.ts`, `shared/src/data/district-court.json`, `shared/src/navigation/graphValidator.ts`
 
 ---
 

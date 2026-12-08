@@ -2,7 +2,7 @@
 
 **Assessment Date:** 2026-12-08  
 **Baseline Commit:** `fe8852b`  
-**Rule:** Assessment & onboarding blueprint only; no source changes applied yet.
+**Post-Remediation Update:** 2026-12-08 — **All 9 multi-station coupling points resolved in commit `12c617f`** (`STATION_REGISTRY`, `stationId` API & Gemini scoping, shared `coordinates/transform.ts`, `useNavigation` reset & persistence, 2D-only fallback, Workbox `/maps/*.svg` runtime caching, verified with synthetic second station tests).
 
 ---
 
@@ -113,9 +113,9 @@ Once registered in `STATION_REGISTRY`:
 
 ---
 
-## 4. Recommended Next Implementation Phase (Awaiting Approval)
+## 4. Implementation Status
 
-If approved, the recommended order for implementing P2.5/P3 cleanly is:
-1. **Phase A (Data & Validator Correctness on District Court):** Upgrade `StationGraph` to schema v2 (`zone`, `accessible`, explicit `bidirectional`, `worldBounds`), add the expanded `graphValidator.ts` checks, and—pending field/CAD confirmation—correct the District Court `L1` lift/fare-gate coordinates, `B1` platform label, `B2` duplicate `[200, 200]` pin, and AFC fare-gate edges.
-2. **Phase B (Unified Coordinate Transform):** Move `svgToWorldXZ` and graph-derived vertical transitions into `shared/src/coordinates/` and remove `SVG_VIEWBOX_BY_LEVEL` / hardcoded `getFloorTransition3D` from `stationModels3d.ts`.
-3. **Phase C (Multi-Station Decoupling):** Remove the 9 single-station coupling points via `STATION_REGISTRY`, `stationId`-parameterized client/server selectors, and graceful 2D-only fallback when a station omits `scene3d`.
+All three remediation phases recommended at P2.5 have now been executed and verified in tests:
+1. **Phase A (Data & Validator Correctness — `1a2a294`):** Upgraded `StationGraph` to Schema v2 (`zone`, `accessible`, explicit `bidirectional`, `operationalStatus`, `worldBounds`), added expanded `graphValidator.ts` checks, and corrected District Court's verified SVG geometry and fare-gate boundaries.
+2. **Phase B (Unified Coordinate Transform — `12c617f`):** Extracted `svgToWorldXZ`, `svgToWorld3D`, and `getGraphFloorTransition` into `shared/src/coordinates/transform.ts`, removing duplicated SVG viewBoxes and hardcoded vertical transition switches from `stationModels3d.ts`.
+3. **Phase C (Multi-Station Decoupling — `12c617f`):** Implemented `STATION_REGISTRY`, `stationId`-parameterized server validation/AI/routing and client selectors/persistence, `/maps/*.svg` runtime SVG caching, and graceful 2D-only rendering when a station omits 3D geometry.

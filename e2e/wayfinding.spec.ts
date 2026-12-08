@@ -145,4 +145,42 @@ test.describe('MetroMap Production E2E Verification', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog', { name: '3D Isometric' })).toBeHidden();
   });
+
+  test('displays fare-gate instructions, route summary, localized controls, and 2-column desktop layout', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    // Default Entry / Exit Gate (unpaid) -> Swargate (paid) crosses East Fare Gates
+    await page.getByRole('button', { name: 'Show Way!' }).click();
+    await expect(page.getByRole('region', { name: 'Route summary' })).toBeVisible();
+    await expect(
+      page.getByText(/scan your ticket or QR code at the fare gates/i).first(),
+    ).toBeVisible();
+
+    // Verify 2-column desktop placement: station selector (left) vs route summary (right)
+    const stationBox = await page.getByLabel('Station you are at').boundingBox();
+    const summaryBox = await page.getByRole('region', { name: 'Route summary' }).boundingBox();
+    expect(stationBox).not.toBeNull();
+    expect(summaryBox).not.toBeNull();
+    expect(summaryBox!.x).toBeGreaterThan(stationBox!.x + stationBox!.width - 20);
+
+    // Next / Previous navigation synchronization
+    await page.getByRole('button', { name: 'Next Step' }).click();
+    await expect(page.getByText('Step 2 of 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Previous' }).click();
+    await expect(page.getByText('Step 1 of 3')).toBeVisible();
+
+    // Corrected L1 landmarks render and compute lift-first route cleanly
+    await page.getByRole('switch', { name: 'Lift-First Mode' }).click();
+    await page.getByRole('button', { name: 'L1', exact: true }).click();
+    await page.getByRole('button', { name: 'North Lift', exact: true }).click();
+    await expect(page.getByText('Lift accessible')).toBeVisible();
+    await expect(page.getByText(/Floor map — L1/)).toBeVisible();
+
+    // Localized Marathi UI translates Reset button cleanly
+    await page.getByLabel('Language').selectOption('mr');
+    await expect(page.getByRole('button', { name: 'रीसेट' })).toBeVisible();
+  });
 });

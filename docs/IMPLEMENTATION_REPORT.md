@@ -1,9 +1,8 @@
-# MetroMap — P0, P1, P1.5 & P2 Implementation Report
+# MetroMap — Implementation Report (P0–P2 & P3 Product Quality / Multi-Station Roadmap)
 
-**Implementation Date:** 2026-12-08  
-**Baseline Commit:** `a8b3452`  
-**Final Code Commit:** `fe8852b`  
-**Scope Executed:** Approved **P0 (Milestones 1–4)**, **P1 (Production Hardening)**, **P1.5 (Production Verification)**, and **P2 (Engineering Quality)**. **P3** remains untouched.
+**Updated:** 2026-12-08  
+**Baseline Audits:** `a8b3452` (Architecture Audit) & `1d3b9ee` (P2.5 Physical & Multi-Station Audit)  
+**Milestones Covered:** P0 (`c095d3b`–`927d1be`), P1 (`3298e31`), P1.5 (`551f661`), P2 (`154e053`–`fe8852b`), and **Product Quality, Navigation Accuracy & Multi-Station Scalability** (`1a2a294`, `12c617f`, `c8de8c1`).
 
 ---
 
@@ -20,6 +19,9 @@
 | **P2 (3D Refactor)** | `154e053` | Split 1,741-LOC `IsometricStation3D.tsx` into `client/src/features/station3d/` (`types.ts`, `projection.ts`, `hitTest.ts`, `renderer.ts`, `IsometricStation3D.tsx`), preserving the re-export at `client/src/components/IsometricStation3D.tsx`. Added demand-driven invalidation (`hasConvergedCamera`, `hasActiveSceneAnimation`), `IntersectionObserver`, `visibilitychange` pausing, `prefers-reduced-motion` support, and 3 unit tests in `client/tests/station3d.test.ts`. |
 | **P2 (Lint & Format)** | `ff215b8` | Added ESLint v9 flat config (`eslint.config.mjs` with `typescript-eslint`, `react-hooks`, `react-refresh`), Prettier (`.prettierrc`, `.prettierignore`), `lint`/`format`/`format:check` scripts, and CI `npm run lint` gate. |
 | **P2 (A11y & Tests)** | `fe8852b` | Added `Escape` key handling, Tab focus trap, and focus restoration to `CameraModal.tsx` and fullscreen `IsometricStation3D.tsx`; added `VoiceButton.tsx` `SpeechRecognition.abort()` unmount cleanup, `voiceschanged` listener cleanup, `speechSynthesis.cancel()` on unmount, and `try/catch` around `start()`; removed `setState`-in-effect anti-patterns in `MapViewer.tsx`, `useNavigation.ts`, and `IsometricStation3D.tsx`; added `client/tests/components.test.tsx` and expanded `e2e/wayfinding.spec.ts`. |
+| **P3 M1 (Navigation & Zones)** | `1a2a294` | Upgraded `StationGraph` to Schema v2 (`zone`, `accessible`, `bidirectional`, `operationalStatus`, `svgAsset`, `worldBounds`, `expectedZone`, `crossedFareGate`). Corrected verified District Court SVG geometry (`L1` lifts `[870, 21]` / `[908, 310]`, `L1` fare gates `[184, 160]`, `G` east/west `fare-gate` split `[972, 418]` & `[268, 420]`, `B1` relabeled concourse escalators + `[990, 350]` exit fare gate, `B2` separated passage vs lift `[260, 200]`). Preserved field uncertainty on unmapped `G` lifts and paired escalators. Expanded `graphValidator.ts` and `graphRouter.test.ts`. |
+| **P3 M2 (Multi-Station & Coordinates)** | `12c617f` | Implemented shared `svgToWorldXZ` / `svgToWorld3D` / `getGraphFloorTransition` (`shared/src/coordinates/transform.ts`) consumed by `stationModels3d.ts` & `renderer.ts`; implemented real `STATION_REGISTRY` (`listStations`, `hasStation`, `getStationGraph` throwing `UnknownStationError`, `registerStationGraph`, `unregisterStationGraph`); parameterized `server` (`navigateRequest.ts`, `geminiLocalizer.ts`, `navigationService.ts`) and `client` (`offline.ts`, `useNavigation.ts`, `MapViewer.tsx`, `App.tsx`, `IsometricStation3D.tsx`) by `stationId`, hiding 3D view cleanly when absent; added `/maps/*.svg` Workbox `CacheFirst` runtime caching; added synthetic station tests across `shared`, `server`, and `client`. |
+| **P3 M3 (UI/UX Polish)** | `c8de8c1` | Added responsive 2-column desktop + sticky map layout (`App.tsx`), localized Route Summary card (`From → To`, floor count, mode badge), low-confidence AI fallback alert, inline current-step guidance bar + `Previous`/`Next Step` controls and localized `Reset` zoom (`MapViewer.tsx`), and photo-compression progress feedback (`CameraModal.tsx`). |
 
 ---
 
@@ -54,22 +56,23 @@
 
 ---
 
-## 5. Verification Results (Post-P2, Commit `fe8852b`)
+## 5. Verification Results (Post-P3 Product & Multi-Station Implementation)
 
 | Check | Command | Result |
 |---|---|---|
 | ESLint | `npm run lint` | **Passed** (`0` errors, `0` warnings) |
 | Prettier | `npm run format:check` | **Passed** (`All matched files use Prettier code style!`) |
 | TypeScript Strict Check | `npm run typecheck` | **Passed** (`shared`, `client`, `server` — `0` errors) |
-| Vitest Suite | `npm test` | **Passed** (**9 files, 41 tests**: graph routing/integrity, SVG viewBox, AI localization mock, Zod/MIME/LRU validation, Supertest API integration, ErrorBoundary, CameraModal/VoiceButton cleanup, Station3D renderer/hitTest, React `App` integration) |
-| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1640.98 KiB)`, `server` CJS) |
-| Playwright E2E | `npm run test:e2e -- --reporter=list` | **Passed** (**4/4 tests** on `chromium-mobile` Pixel 7 against `node server/dist/index.js`: initial load + non-Ground `L2→B2` transitions, SW + offline reload + persisted state + network recovery, corrupted `localStorage` recovery, 3D isometric + filters + `Escape` modal closing) |
-| Production Dependency Audit | `npm audit --omit=dev` | **Passed** (`0` vulnerabilities, verified at P1.5; no prod deps changed in P2) |
+| Vitest Suite | `npm test` | **Passed** (**10 files, 51 tests**: District Court Schema v2 & zone/accessibility/one-way graph routing, synthetic multi-station registry & shared 2D/3D transforms, SVG viewBox/security scan, AI localization mock, Zod/MIME/LRU/stationId validation, Supertest API & multi-station integration, ErrorBoundary, CameraModal/VoiceButton cleanup, Station3D renderer/hitTest, React `App` integration) |
+| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1657.21 KiB)` + `/maps/*.svg` runtime `CacheFirst`, `server` CJS) |
+| Playwright E2E | `npm run test:e2e -- --reporter=list` | **Passed** (**5/5 tests** against `node server/dist/index.js`: initial load + non-Ground `L2→B2`, SW + offline reload + state persistence + recovery, corrupted `localStorage` recovery, 3D isometric + filters + `Escape`, fare-gate instructions + route summary + 2-column desktop layout + localized `रीसेट`/`मागील`) |
+| Production Dependency Audit | `npm audit --omit=dev` | **Passed** (`0` vulnerabilities) |
 
 ---
 
-## 6. Known Limitations & Remaining Technical Debt (P3 Untouched)
+## 6. Known Limitations & Field Verification Pending
 
 - **Environment Limitations:** Live Docker container build/run (`docker` CLI absent on host), Linux POSIX `SIGTERM` signal delivery, and live Google Gemini API calls (`GEMINI_API_KEY` not set) could not be executed locally and should be verified in a Linux/Cloud Run staging environment with Secret Manager.
-- **Remaining Minor Items:** `MapViewer.tsx` `"Reset"` zoom button text is not localized via `i18n.ts`; 3D `<canvas>` remains pointer/touch-oriented without keyboard object navigation.
-- **Deferred P3 Scope:** `agent.md` still references `swargate` / `StepCard`, and onboarding additional stations beyond District Court remains unstarted.
+- **Physical Survey Pending (Unfabricated):** The three unlabelled lift symbols on `district-court-G.svg` (`[656, 327]`, `[655, 740]`, NW) remain intentionally unlinked, and paired escalator banks preserve bidirectional capability until confirmed via MahaMetro architectural drawings or on-site survey.
+- **Real Second Station Onboarding:** Multi-station switching, API scoping, 2D-only fallback, and validation are verified with synthetic test fixtures (`synthetic-hub`); District Court SVG world-dimension aspect distortion (preserving existing `DC_FEATURES` placement in `20 × 12.6`) remains intact until a full 3D mesh recalibration is desired, while new stations calibrate `worldBounds` directly per floor.
+- **Minor A11y Note:** 3D `<canvas>` remains pointer/touch-oriented without keyboard object navigation.
