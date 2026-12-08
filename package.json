@@ -10,12 +10,18 @@
   ],
   "scripts": {
     "install:all": "npm install",
+    "typecheck": "npx --workspace=shared tsc --noEmit && npx --workspace=client tsc --noEmit && npx --workspace=server tsc --noEmit",
+    "test": "vitest run",
     "build": "npm run build --workspace shared && npm run build --workspace client && npm run build --workspace server",
     "start": "node server/dist/index.js",
     "dev": "npm run build --workspace shared && concurrently -n client,server -c cyan,magenta \"npm run dev --workspace client\" \"npm run dev --workspace server\""
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/supertest": "^7.2.1",
     "concurrently": "^9.1.2",
+    "jsdom": "^29.1.1",
+    "supertest": "^7.3.2",
     "vitest": "^2.1.9"
   }
 }
