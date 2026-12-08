@@ -21,6 +21,7 @@ interface AdjEntry {
 interface FloorSegment {
   level: LevelId;
   nodes: GraphNode[];
+  crossedFareGate: boolean;
   transitionOut: {
     mode: EdgeMode;
     toLevel: LevelId;
@@ -33,10 +34,16 @@ const PREFIX_YOU_ARE_HERE: Record<Language, string> = {
   hi: 'आप यहाँ हैं: {place}',
 };
 
-const MODE_LABELS: Record<Language, Record<Exclude<EdgeMode, 'walk'>, string>> = {
+const MODE_LABELS: Record<Language, Record<Exclude<EdgeMode, 'walk' | 'fare-gate'>, string>> = {
   en: { lift: 'lift', escalator: 'escalator', stairs: 'stairs' },
   mr: { lift: 'लिफ्ट', escalator: 'एस्कॅलेटर', stairs: 'पायऱ्या' },
   hi: { lift: 'लिफ़्ट', escalator: 'एस्केलेटर', stairs: 'सीढ़ियाँ' },
+};
+
+const FARE_GATE_PHRASE: Record<Language, string> = {
+  en: 'scan your ticket or QR code at the fare gates',
+  mr: 'तिकीट गेटवर तुमचे तिकीट किंवा QR कोड स्कॅन करा',
+  hi: 'टिकट गेट पर अपना टिकट या QR कोड स्कैन करें',
 };
 
 function formatFloorTransitionStep(
@@ -44,34 +51,45 @@ function formatFloorTransitionStep(
   isStart: boolean,
   startLocation: string,
   floorName: string,
-  mode: Exclude<EdgeMode, 'walk'>,
+  mode: Exclude<EdgeMode, 'walk' | 'fare-gate'>,
   direction: 'up' | 'down',
   nextFloorName: string,
   walkedOnFloor: boolean,
+  crossedFareGate: boolean,
 ): string {
   const modeLabel = MODE_LABELS[language][mode];
+  const gateText = crossedFareGate ? FARE_GATE_PHRASE[language] : '';
+
   if (language === 'mr') {
     const dir = direction === 'up' ? 'वर' : 'खाली';
     const prefix = isStart
       ? `${PREFIX_YOU_ARE_HERE.mr.replace('{place}', startLocation)} `
       : `${floorName} येथे, `;
-    const walkPart = walkedOnFloor ? 'हिरव्या मार्गाने पुढे जा आणि ' : '';
-    return `${prefix}${walkPart}${modeLabel} ने 1 मजला ${dir} (${nextFloorName}) जा.`;
+    const walkPart = walkedOnFloor ? 'हिरव्या मार्गाने पुढे जा' : '';
+    const midPart = [walkPart, gateText].filter(Boolean).join(', ');
+    const joiner = midPart ? `${midPart} आणि ` : '';
+    return `${prefix}${joiner}${modeLabel} ने 1 मजला ${dir} (${nextFloorName}) जा.`;
   }
+
   if (language === 'hi') {
     const dir = direction === 'up' ? 'ऊपर' : 'नीचे';
     const prefix = isStart
       ? `${PREFIX_YOU_ARE_HERE.hi.replace('{place}', startLocation)} `
       : `${floorName} पर, `;
-    const walkPart = walkedOnFloor ? 'हरे मार्ग पर चलें और ' : '';
-    return `${prefix}${walkPart}${modeLabel} से 1 मंज़िल ${dir} (${nextFloorName}) जाएँ।`;
+    const walkPart = walkedOnFloor ? 'हरे मार्ग पर चलें' : '';
+    const midPart = [walkPart, gateText].filter(Boolean).join(', ');
+    const joiner = midPart ? `${midPart} और ` : '';
+    return `${prefix}${joiner}${modeLabel} से 1 मंज़िल ${dir} (${nextFloorName}) जाएँ।`;
   }
+
   const dir = direction === 'up' ? 'up' : 'down';
   const prefix = isStart
     ? `${PREFIX_YOU_ARE_HERE.en.replace('{place}', startLocation)} `
     : `On ${floorName}, `;
-  const walkPart = walkedOnFloor ? 'follow the green path and ' : '';
-  return `${prefix}${walkPart}take the ${modeLabel} ${dir} 1 floor to ${nextFloorName}.`;
+  const walkPart = walkedOnFloor ? 'follow the green path' : '';
+  const midPart = [walkPart, gateText].filter(Boolean).join(', ');
+  const joiner = midPart ? `${midPart} and ` : '';
+  return `${prefix}${joiner}take the ${modeLabel} ${dir} 1 floor to ${nextFloorName}.`;
 }
 
 function formatArrivalStep(
@@ -80,39 +98,46 @@ function formatArrivalStep(
   startLocation: string,
   floorName: string,
   walkedOnFloor: boolean,
+  crossedFareGate: boolean,
   arrivalInstruction: string,
 ): string {
+  const gateText = crossedFareGate ? FARE_GATE_PHRASE[language] : '';
+
   if (language === 'mr') {
-    if (isStart) {
-      const prefix = PREFIX_YOU_ARE_HERE.mr.replace('{place}', startLocation);
-      return walkedOnFloor
-        ? `${prefix} हिरव्या मार्गाने चाला. ${arrivalInstruction}`
-        : `${prefix} ${arrivalInstruction}`;
-    }
-    return walkedOnFloor
-      ? `${floorName} येथे हिरव्या मार्गाने चाला. ${arrivalInstruction}`
-      : `${floorName} येथे: ${arrivalInstruction}`;
+    const prefix = isStart
+      ? PREFIX_YOU_ARE_HERE.mr.replace('{place}', startLocation)
+      : `${floorName} येथे`;
+    const actions = [walkedOnFloor ? 'हिरव्या मार्गाने चाला' : '', gateText]
+      .filter(Boolean)
+      .join(', ');
+    return actions
+      ? `${prefix}${isStart ? ' ' : ' '}${actions}. ${arrivalInstruction}`
+      : `${prefix}${isStart ? ' ' : ': '}${arrivalInstruction}`;
   }
+
   if (language === 'hi') {
-    if (isStart) {
-      const prefix = PREFIX_YOU_ARE_HERE.hi.replace('{place}', startLocation);
-      return walkedOnFloor
-        ? `${prefix} हरे मार्ग पर चलें। ${arrivalInstruction}`
-        : `${prefix} ${arrivalInstruction}`;
-    }
-    return walkedOnFloor
-      ? `${floorName} पर हरे मार्ग पर चलें। ${arrivalInstruction}`
-      : `${floorName} पर: ${arrivalInstruction}`;
+    const prefix = isStart
+      ? PREFIX_YOU_ARE_HERE.hi.replace('{place}', startLocation)
+      : `${floorName} पर`;
+    const actions = [walkedOnFloor ? 'हरे मार्ग पर चलें' : '', gateText].filter(Boolean).join(', ');
+    return actions
+      ? `${prefix} ${actions}। ${arrivalInstruction}`
+      : `${prefix}${isStart ? ' ' : ': '}${arrivalInstruction}`;
   }
-  if (isStart) {
-    const prefix = PREFIX_YOU_ARE_HERE.en.replace('{place}', startLocation);
-    return walkedOnFloor
-      ? `${prefix} Follow the green path. ${arrivalInstruction}`
-      : `${prefix} ${arrivalInstruction}`;
+
+  const prefix = isStart
+    ? PREFIX_YOU_ARE_HERE.en.replace('{place}', startLocation)
+    : `On ${floorName}`;
+  const actions = [walkedOnFloor ? 'follow the green path' : '', gateText]
+    .filter(Boolean)
+    .join(', ');
+  if (actions) {
+    const capActions = isStart ? actions.charAt(0).toUpperCase() + actions.slice(1) : actions;
+    return isStart
+      ? `${prefix} ${capActions}. ${arrivalInstruction}`
+      : `${prefix}, ${actions}. ${arrivalInstruction}`;
   }
-  return walkedOnFloor
-    ? `On ${floorName}, follow the green path. ${arrivalInstruction}`
-    : `On ${floorName}: ${arrivalInstruction}`;
+  return isStart ? `${prefix} ${arrivalInstruction}` : `${prefix}: ${arrivalInstruction}`;
 }
 
 export function buildAdjacency(edges: GraphEdge[], liftFirst: boolean): Map<string, AdjEntry[]> {
@@ -124,11 +149,14 @@ export function buildAdjacency(edges: GraphEdge[], liftFirst: boolean): Map<stri
   };
 
   for (const edge of edges) {
-    if (liftFirst && (edge.mode === 'stairs' || edge.mode === 'escalator')) {
+    if (edge.operationalStatus === 'closed') {
+      continue;
+    }
+    if (liftFirst && (!edge.accessible || edge.mode === 'stairs' || edge.mode === 'escalator')) {
       continue;
     }
     add(edge.from, edge.to, edge);
-    if (edge.bidirectional !== false) {
+    if (edge.bidirectional) {
       add(edge.to, edge.from, edge);
     }
   }
@@ -226,7 +254,7 @@ export class UnreachableRouteError extends Error {
 export function computeGraphRoute(
   graph: StationGraph,
   landmarkId: string,
-  destinationId: DestinationId | string,
+  destinationId: DestinationId,
   liftFirst: boolean,
   language: Language = 'en',
 ): ComputedRoute {
@@ -249,23 +277,30 @@ export function computeGraphRoute(
     throw new UnreachableRouteError(landmark.id, destination.id, liftFirst);
   }
 
-  // Group contiguous nodes on the same floor into aligned floor segments.
   const segments: FloorSegment[] = [];
   for (let i = 0; i < path.nodeIds.length; i++) {
     const node = nodeById.get(path.nodeIds[i]);
     if (!node) continue;
+    const incomingEdge = i > 0 ? path.edges[i - 1] : undefined;
     const prevSeg = segments[segments.length - 1];
     if (!prevSeg || prevSeg.level !== node.level) {
-      if (prevSeg && i > 0) {
-        const transitionEdge = path.edges[i - 1];
+      if (prevSeg && incomingEdge) {
         prevSeg.transitionOut = {
-          mode: transitionEdge?.mode ?? (liftFirst ? 'lift' : 'escalator'),
+          mode: incomingEdge.mode,
           toLevel: node.level,
         };
       }
-      segments.push({ level: node.level, nodes: [node], transitionOut: null });
+      segments.push({
+        level: node.level,
+        nodes: [node],
+        crossedFareGate: false,
+        transitionOut: null,
+      });
     } else {
       prevSeg.nodes.push(node);
+      if (incomingEdge?.mode === 'fare-gate') {
+        prevSeg.crossedFareGate = true;
+      }
     }
   }
 
@@ -303,12 +338,13 @@ export function computeGraphRoute(
       const nextFloor = floorByLevel.get(seg.transitionOut.toLevel);
       const direction: 'up' | 'down' =
         (nextFloor?.rank ?? 0) > (curFloor?.rank ?? 0) ? 'up' : 'down';
-      const transitionMode: Exclude<EdgeMode, 'walk'> =
-        seg.transitionOut.mode === 'walk'
+      const rawMode = seg.transitionOut.mode;
+      const transitionMode: Exclude<EdgeMode, 'walk' | 'fare-gate'> =
+        rawMode === 'walk' || rawMode === 'fare-gate'
           ? liftFirst
             ? 'lift'
             : 'escalator'
-          : seg.transitionOut.mode;
+          : rawMode;
       steps.push(
         formatFloorTransitionStep(
           language,
@@ -319,6 +355,7 @@ export function computeGraphRoute(
           direction,
           nextFloor?.plainName[language] ?? seg.transitionOut.toLevel,
           walkedOnFloor,
+          seg.crossedFareGate,
         ),
       );
     } else {
@@ -329,6 +366,7 @@ export function computeGraphRoute(
           locationText,
           floorName,
           walkedOnFloor,
+          seg.crossedFareGate,
           destination.arrivalInstruction[language],
         ),
       );
@@ -349,6 +387,7 @@ export function computeGraphRoute(
     },
     mapSteps,
     edgeModes: path.edges.map((edge) => edge.mode),
+    crossedFareGate: path.edges.some((edge) => edge.mode === 'fare-gate'),
     totalCost: path.totalCost,
     startLandmark: landmark,
     destination,

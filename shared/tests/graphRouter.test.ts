@@ -121,4 +121,137 @@ describe('computeGraphRoute (Dijkstra indoor navigation)', () => {
       UnreachableRouteError,
     );
   });
+
+  it('tracks paid/unpaid fare-gate crossings accurately across en/mr/hi and skips gates within paid zones', () => {
+    const fromUnpaid = computeGraphRoute(
+      districtCourtGraph,
+      'gate-g-main',
+      'swargate',
+      false,
+      'en',
+    );
+    expect(fromUnpaid.crossedFareGate).toBe(true);
+    expect(fromUnpaid.edgeModes).toContain('fare-gate');
+    expect(fromUnpaid.route.steps[0]).toContain('fare gates');
+
+    const fromUnpaidMr = computeGraphRoute(
+      districtCourtGraph,
+      'gate-g-main',
+      'swargate',
+      false,
+      'mr',
+    );
+    const fromUnpaidHi = computeGraphRoute(
+      districtCourtGraph,
+      'gate-g-main',
+      'swargate',
+      false,
+      'hi',
+    );
+    expect(fromUnpaidMr.route.steps[0]).toContain('तिकीट गेटवर');
+    expect(fromUnpaidHi.route.steps[0]).toContain('टिकट गेट पर');
+
+    const fromPaid = computeGraphRoute(
+      districtCourtGraph,
+      'platform-l2-ramwadi',
+      'swargate',
+      false,
+      'en',
+    );
+    expect(fromPaid.crossedFareGate).toBe(false);
+    expect(fromPaid.edgeModes).not.toContain('fare-gate');
+  });
+
+  it('enforces accessible=false edges in liftFirst, closed operationalStatus, and one-way edges', () => {
+    // 1. Mark west fare gate closed -> must reroute via East Fare Gates & g-spine-mid -> lift-g
+    const closedWestGate: StationGraph = {
+      ...districtCourtGraph,
+      edges: districtCourtGraph.edges.map((e) =>
+        e.from === 'ticket-g-fare-west' && e.to === 'g-spine-west'
+          ? { ...e, operationalStatus: 'closed' as const }
+          : e,
+      ),
+    };
+    const rerouted = computeGraphRoute(closedWestGate, 'gate-g-left', 'swargate', true, 'en');
+    expect(rerouted.mapSteps[0].pathPoints).toContainEqual([972, 418]);
+    expect(rerouted.mapSteps[0].pathPoints).not.toContainEqual([268, 420]);
+
+    // 2. Mark a walk edge accessible: false -> liftFirst must refuse it
+    const inaccessibleGate: StationGraph = {
+      ...districtCourtGraph,
+      edges: districtCourtGraph.edges.map((e) =>
+        e.mode === 'fare-gate' ? { ...e, accessible: false } : e,
+      ),
+    };
+    expect(() =>
+      computeGraphRoute(inaccessibleGate, 'gate-g-main', 'swargate', true, 'en'),
+    ).toThrow(UnreachableRouteError);
+
+    // 3. One-way vertical escalator: allow UP (G -> L1), forbid DOWN (L1 -> G)
+    const oneWayUp: StationGraph = {
+      ...districtCourtGraph,
+      edges: districtCourtGraph.edges.map((e) =>
+        e.from === 'escalator-l1-mid' && e.to === 'escalator-g-up'
+          ? { ...e, from: 'escalator-g-up', to: 'escalator-l1-mid', bidirectional: false }
+          : e,
+      ),
+    };
+    const goingUp = computeGraphRoute(oneWayUp, 'escalator-g-up', 'ramwadi', false, 'en');
+    expect(goingUp.edgeModes).toContain('escalator');
+    expect(goingUp.mapSteps.map((s) => s.level)).toEqual(['G', 'L1', 'L2']);
+
+    const goingDownForcedLift = computeGraphRoute(
+      oneWayUp,
+      'escalator-l1-mid',
+      'swargate',
+      false,
+      'en',
+    );
+    // Forced to use L1->G lift shaft ([870, 21]) because L1->G escalator is one-way up
+    expect(goingDownForcedLift.mapSteps[0].pathPoints).toContainEqual([870, 21]);
+    expect(goingDownForcedLift.edgeModes).toContain('lift');
+  });
+
+  it('verifies corrected physical SVG geometry and landmark metadata', () => {
+    const l1Lift = districtCourtGraph.landmarks.find((l) => l.id === 'lift-l1');
+    const l1Ticket = districtCourtGraph.landmarks.find((l) => l.id === 'ticket-l1');
+    const b2Gate = districtCourtGraph.landmarks.find((l) => l.id === 'gate-b2-main');
+    const b2Lift = districtCourtGraph.landmarks.find((l) => l.id === 'lift-b2-left');
+    const b1Concourse = districtCourtGraph.landmarks.find((l) => l.id === 'platform-b1-purple');
+
+    expect(l1Lift?.pin).toEqual([870, 21]);
+    expect(l1Ticket?.pin).toEqual([184, 160]);
+    expect(b2Gate?.pin).not.toEqual(b2Lift?.pin);
+    expect(b1Concourse?.category).toBe('stairs');
+  });
+});
+
+describe('validateStationGraph Schema v2 invariants', () => {
+  it('detects zone boundary violations, duplicate edges, and duplicate landmark pins', () => {
+    const broken: StationGraph = {
+      ...districtCourtGraph,
+      edges: [
+        ...districtCourtGraph.edges,
+        {
+          from: 'gate-g-main',
+          to: 'g-spine-east',
+          mode: 'walk',
+          cost: 1,
+          bidirectional: true,
+          accessible: true,
+        },
+        districtCourtGraph.edges[0],
+      ],
+      landmarks: districtCourtGraph.landmarks.map((l) =>
+        l.id === 'gate-b2-main' ? { ...l, pin: [260, 200] as [number, number] } : l,
+      ),
+    };
+
+    const issues = validateStationGraph(broken);
+    const codes = issues.map((i) => i.code);
+    expect(codes).toContain('ZONE_BOUNDARY_VIOLATION');
+    expect(codes).toContain('FARE_GATE_BYPASS');
+    expect(codes).toContain('DUPLICATE_EDGE');
+    expect(codes).toContain('DUPLICATE_LANDMARK_PIN');
+  });
 });

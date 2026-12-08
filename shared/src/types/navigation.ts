@@ -1,16 +1,18 @@
 export type Language = 'en' | 'mr' | 'hi';
 
-export type StationId = 'district-court';
+export type StationId = string;
 
-export type LevelId = 'L2' | 'L1' | 'G' | 'B1' | 'B2';
+export type LevelId = string;
 
-export type DestinationId = 'swargate' | 'pcmc' | 'vanaz' | 'ramwadi' | 'dc-gates';
+export type DestinationId = string;
 
-export type EdgeMode = 'walk' | 'stairs' | 'escalator' | 'lift';
+export type FareZone = 'unpaid' | 'paid';
+
+export type EdgeMode = 'walk' | 'stairs' | 'escalator' | 'lift' | 'fare-gate';
 
 export type LandmarkCategory = 'gate' | 'station' | 'ticket' | 'lift' | 'stairs';
 
-export type LineColor = 'purple' | 'aqua' | 'neutral';
+export type LineColor = 'purple' | 'aqua' | 'pink' | 'neutral';
 
 export type LocalizedText = {
   en: string;
@@ -18,10 +20,20 @@ export type LocalizedText = {
   hi: string;
 };
 
+export interface FloorWorldBounds {
+  widthMeters: number;
+  depthMeters: number;
+  elevationMeters: number;
+  offsetXMeters?: number;
+  offsetZMeters?: number;
+}
+
 export interface FloorSpec {
   level: LevelId;
   rank: number;
+  svgAsset: string;
   viewBox: [number, number];
+  worldBounds: FloorWorldBounds;
   plainName: LocalizedText;
 }
 
@@ -31,7 +43,9 @@ export interface GraphNode {
   level: LevelId;
   x: number;
   y: number;
-  kind: 'landmark' | 'corridor';
+  zone: FareZone;
+  kind: 'landmark' | 'corridor' | 'fare-gate-entry' | 'fare-gate-exit';
+  shaftId?: string;
   label?: LocalizedText;
 }
 
@@ -40,7 +54,9 @@ export interface GraphEdge {
   to: string;
   mode: EdgeMode;
   cost: number;
-  bidirectional?: boolean;
+  accessible: boolean;
+  bidirectional: boolean;
+  operationalStatus?: 'open' | 'closed';
 }
 
 export interface StationLandmark {
@@ -48,17 +64,20 @@ export interface StationLandmark {
   nodeId: string;
   station: StationId;
   level: LevelId;
+  zone: FareZone;
   category: LandmarkCategory;
   line: LineColor;
   pin: [number, number];
   label: LocalizedText;
   plainLanguageLocation: LocalizedText;
+  note?: string;
 }
 
 export interface StationDestination {
   id: DestinationId;
   station: StationId;
   goalNodeIds: string[];
+  expectedZone: FareZone;
   label: LocalizedText;
   arrivalInstruction: LocalizedText;
   routeIdPrefix: string;
@@ -68,10 +87,13 @@ export interface StationDestination {
 
 export interface StationInfo {
   id: StationId;
+  lines: LineColor[];
+  defaultEntryLandmarkId: string;
   label: LocalizedText;
 }
 
 export interface StationGraph {
+  schemaVersion: 2;
   station: StationInfo;
   floors: FloorSpec[];
   destinations: StationDestination[];
@@ -106,15 +128,19 @@ export interface ComputedRoute {
   route: NavigationResponse;
   mapSteps: MapStep[];
   edgeModes: EdgeMode[];
+  crossedFareGate: boolean;
   totalCost: number;
   startLandmark: StationLandmark;
   destination: StationDestination;
 }
 
-export interface GraphValidationError {
+export interface GraphValidationIssue {
+  severity: 'error' | 'warning';
   code: string;
   message: string;
 }
+
+export type GraphValidationError = GraphValidationIssue;
 
 export interface AiLocalizationResult {
   detectedStation: StationId;
