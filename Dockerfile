@@ -20,9 +20,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/shared/package.json shared/
 COPY --from=build /app/shared/dist shared/dist
 COPY --from=build /app/client/package.json client/
-COPY --from=build /app/server/package.json server/
 COPY --from=build /app/client/dist client/dist
-COPY --from=build /app/server/dist server/dist
+COPY --from=build /app/server server/
 USER node
 EXPOSE 8080
 CMD ["node", "server/dist/index.js"]
