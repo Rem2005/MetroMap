@@ -1,10 +1,10 @@
 # MetroMap — Technical Debt & Defect Register
 
 **Initial Audit Date:** 2026-12-08  
-**Post-Implementation Update:** 2026-12-08 (P0–P2 resolved through `fe8852b`; P3 Navigation Accuracy, Multi-Station Architecture & UI/UX resolved through `c8de8c1`)  
+**Post-Implementation Update:** 2026-12-09 (P0–P2 resolved through `fe8852b`; P3 Navigation Accuracy, Multi-Station Architecture, UI/UX & Product Refinement resolved through `aceda17`)  
 
-> **Resolved:** All `TD-NAV-01..06`, `TD-AI-01..06`, `TD-FE-01..06`, `TD-OPS-01..06`, ESLint/Prettier/Playwright E2E, `TD-FE-07` localized `"Reset"` (`MapViewer.tsx`), inline photo compression state (`CameraModal.tsx`), Schema v2 zone/accessibility/SVG coordinate fixes, unified shared 2D/3D coordinate layer, and `TD-OPS-07` multi-station `stationId` decoupling.  
-> **Remaining (Minor / Environment):** Keyboard navigation inside 3D `<canvas>`, District Court `DC_FEATURES` `20 × 12.6` 3D mesh aspect recalibration (shared `worldBounds` infra now in place), field verification for unmapped `G` lifts & escalator directional bias, and live Docker/Gemini runtime verification on a host with Docker + `GEMINI_API_KEY`.
+> **Resolved:** All `TD-NAV-01..06`, `TD-AI-01..06`, `TD-FE-01..06`, `TD-OPS-01..06`, ESLint/Prettier/Playwright E2E, `TD-FE-07` localized `"Reset"` (`MapViewer.tsx`), inline photo compression state (`CameraModal.tsx`), Schema v2 zone/accessibility/SVG coordinate fixes, unified shared 2D/3D coordinate layer, `TD-OPS-07` multi-station `stationId` decoupling, plus P3 UX validation fixes (`aceda17`: live destination recalculation, `Fare gate scan` badge, honest online AI fallback/timeout banner, `>= 40–44 px` mobile touch targets, initial station explorer view, and first-step capitalization).  
+> **Remaining (Minor / Environment):** Keyboard navigation inside 3D `<canvas>`, District Court `DC_FEATURES` `20 × 12.6` 3D mesh aspect recalibration (shared `worldBounds` infra now in place), field verification for unmapped `G` lifts & escalator directional bias, physical Android camera/Web Speech testing, and live Docker/Gemini runtime verification on a host with Docker + `GEMINI_API_KEY`.
 
 ---
 

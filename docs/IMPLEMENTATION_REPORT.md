@@ -1,8 +1,8 @@
 # MetroMap — Implementation Report (P0–P2 & P3 Product Quality / Multi-Station Roadmap)
 
-**Updated:** 2026-12-08  
-**Baseline Audits:** `a8b3452` (Architecture Audit) & `1d3b9ee` (P2.5 Physical & Multi-Station Audit)  
-**Milestones Covered:** P0 (`c095d3b`–`927d1be`), P1 (`3298e31`), P1.5 (`551f661`), P2 (`154e053`–`fe8852b`), and **Product Quality, Navigation Accuracy & Multi-Station Scalability** (`1a2a294`, `12c617f`, `c8de8c1`).
+**Updated:** 2026-12-09  
+**Baseline Audits:** `a8b3452` (Architecture Audit), `1d3b9ee` (P2.5 Physical & Multi-Station Audit), and `docs/PRODUCT_QUALITY_AUDIT.md` (P3 UX Walkthrough)  
+**Milestones Covered:** P0 (`c095d3b`–`927d1be`), P1 (`3298e31`), P1.5 (`551f661`), P2 (`154e053`–`fe8852b`), P3 Navigation Accuracy & Multi-Station (`1a2a294`–`dff9683`), and **P3 Product Validation & UX Refinement** (`aceda17`).
 
 ---
 
@@ -22,6 +22,7 @@
 | **P3 M1 (Navigation & Zones)** | `1a2a294` | Upgraded `StationGraph` to Schema v2 (`zone`, `accessible`, `bidirectional`, `operationalStatus`, `svgAsset`, `worldBounds`, `expectedZone`, `crossedFareGate`). Corrected verified District Court SVG geometry (`L1` lifts `[870, 21]` / `[908, 310]`, `L1` fare gates `[184, 160]`, `G` east/west `fare-gate` split `[972, 418]` & `[268, 420]`, `B1` relabeled concourse escalators + `[990, 350]` exit fare gate, `B2` separated passage vs lift `[260, 200]`). Preserved field uncertainty on unmapped `G` lifts and paired escalators. Expanded `graphValidator.ts` and `graphRouter.test.ts`. |
 | **P3 M2 (Multi-Station & Coordinates)** | `12c617f` | Implemented shared `svgToWorldXZ` / `svgToWorld3D` / `getGraphFloorTransition` (`shared/src/coordinates/transform.ts`) consumed by `stationModels3d.ts` & `renderer.ts`; implemented real `STATION_REGISTRY` (`listStations`, `hasStation`, `getStationGraph` throwing `UnknownStationError`, `registerStationGraph`, `unregisterStationGraph`); parameterized `server` (`navigateRequest.ts`, `geminiLocalizer.ts`, `navigationService.ts`) and `client` (`offline.ts`, `useNavigation.ts`, `MapViewer.tsx`, `App.tsx`, `IsometricStation3D.tsx`) by `stationId`, hiding 3D view cleanly when absent; added `/maps/*.svg` Workbox `CacheFirst` runtime caching; added synthetic station tests across `shared`, `server`, and `client`. |
 | **P3 M3 (UI/UX Polish)** | `c8de8c1` | Added responsive 2-column desktop + sticky map layout (`App.tsx`), localized Route Summary card (`From → To`, floor count, mode badge), low-confidence AI fallback alert, inline current-step guidance bar + `Previous`/`Next Step` controls and localized `Reset` zoom (`MapViewer.tsx`), and photo-compression progress feedback (`CameraModal.tsx`). |
+| **P3 UX Validation & Refinement** | `aceda17` | Audited live DOM & user journey (`docs/PRODUCT_QUALITY_AUDIT.md`); fixed active-route destination change recalculation (`selectDestination`), first-step English capitalization & `crossedFareGate` exposure (`graphRouter.ts`), scannable `Fare gate scan` summary badge, honest online AI fallback/timeout notice (`requestRoute` + `useNavigation`), initial floor explorer view (`MapViewer hasRoute={false}`) with route-floor tab dots, floor `plainName` caption, SVG load error state, `>= 40–44 px` mobile touch targets, `CameraModal` file-input reset & offline hint, and `VoiceButton` inline speech-unsupported notice. |
 
 ---
 
@@ -31,7 +32,7 @@
 - **Server (`server/`):** `package.json`, `tsconfig.json`, `index.ts`, `app.ts`, `gemini.ts`, `navigationService.ts`, `ai/{visionLocalizer,geminiLocalizer}.ts`, `infrastructure/logger.ts`, `validation/navigateRequest.ts`, `tests/{navigationService,validation,api.integration}.test.ts`
 - **Client (`client/`):** `package.json`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/App.tsx`, `src/components/{CameraModal,ErrorBoundary,IsometricStation3D,MapViewer,VoiceButton}.tsx`, `src/features/station3d/{types,projection,hitTest,renderer,IsometricStation3D}.{ts,tsx}`, `src/hooks/{useNavigation,useOnlineStatus}.ts`, `src/utils/{i18n,offline}.ts`, `tests/{App,ErrorBoundary,components,station3d}.test.tsx` *(deleted obsolete `client/src/data/stations.json`)*
 - **Tooling & E2E:** `package.json`, `package-lock.json`, `Dockerfile`, `.gitignore`, `.prettierrc`, `.prettierignore`, `eslint.config.mjs`, `vitest.config.ts`, `playwright.config.ts`, `e2e/wayfinding.spec.ts`, `.github/workflows/ci.yml`
-- **Docs (`docs/`):** `ARCHITECTURE_AUDIT.md`, `DEPENDENCY_AUDIT.md`, `TECHNICAL_DEBT.md`, `PROPOSED_ARCHITECTURE.md`, `PRODUCTION_VERIFICATION.md`, `IMPLEMENTATION_REPORT.md`
+- **Docs (`docs/`):** `ARCHITECTURE_AUDIT.md`, `DEPENDENCY_AUDIT.md`, `TECHNICAL_DEBT.md`, `PROPOSED_ARCHITECTURE.md`, `PRODUCTION_VERIFICATION.md`, `IMPLEMENTATION_REPORT.md`, `PHYSICAL_NAVIGATION_AUDIT.md`, `STATION_DATA_SPECIFICATION.md`, `MULTI_STATION_READINESS.md`, `PRODUCT_QUALITY_AUDIT.md`
 
 ---
 
@@ -56,16 +57,16 @@
 
 ---
 
-## 5. Verification Results (Post-P3 Product & Multi-Station Implementation)
+## 5. Verification Results (Post-P3 Product Validation & Refinement)
 
 | Check | Command | Result |
 |---|---|---|
 | ESLint | `npm run lint` | **Passed** (`0` errors, `0` warnings) |
 | Prettier | `npm run format:check` | **Passed** (`All matched files use Prettier code style!`) |
 | TypeScript Strict Check | `npm run typecheck` | **Passed** (`shared`, `client`, `server` — `0` errors) |
-| Vitest Suite | `npm test` | **Passed** (**10 files, 51 tests**: District Court Schema v2 & zone/accessibility/one-way graph routing, synthetic multi-station registry & shared 2D/3D transforms, SVG viewBox/security scan, AI localization mock, Zod/MIME/LRU/stationId validation, Supertest API & multi-station integration, ErrorBoundary, CameraModal/VoiceButton cleanup, Station3D renderer/hitTest, React `App` integration) |
-| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1657.21 KiB)` + `/maps/*.svg` runtime `CacheFirst`, `server` CJS) |
-| Playwright E2E | `npm run test:e2e -- --reporter=list` | **Passed** (**5/5 tests** against `node server/dist/index.js`: initial load + non-Ground `L2→B2`, SW + offline reload + state persistence + recovery, corrupted `localStorage` recovery, 3D isometric + filters + `Escape`, fare-gate instructions + route summary + 2-column desktop layout + localized `रीसेट`/`मागील`) |
+| Vitest Suite | `npm test` | **Passed** (**10 files, 53 tests**: District Court Schema v2 & zone/accessibility/one-way graph routing + capitalization/crossedFareGate, synthetic multi-station registry & shared 2D/3D transforms, SVG viewBox/security scan, AI localization mock, Zod/MIME/LRU/stationId validation, Supertest API & multi-station integration, ErrorBoundary, CameraModal offline notice + VoiceButton cleanup, Station3D renderer/hitTest, React `App` integration including destination sync & online AI fallback notice) |
+| Production Build & PWA | `npm run build` | **Passed** (`shared` CJS, `client` Vite + SW `14 entries (1662.96 KiB)` + `/maps/*.svg` runtime `CacheFirst`, `server` CJS) |
+| Playwright E2E | `npm run test:e2e -- --reporter=list` | **Passed** (**5/5 tests** against `node server/dist/index.js`: initial floor explorer + `L2→B2` route, SW + offline reload + persistence + recovery, corrupted `localStorage` recovery, 3D isometric + filters + `Escape`, fare-gate scan badge + AI unavailable notice + live destination switch + `>= 40–44 px` touch targets + localized `रीसेट`/`मागील`) |
 | Production Dependency Audit | `npm audit --omit=dev` | **Passed** (`0` vulnerabilities) |
 
 ---
