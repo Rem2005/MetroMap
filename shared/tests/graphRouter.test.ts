@@ -131,8 +131,10 @@ describe('computeGraphRoute (Dijkstra indoor navigation)', () => {
       'en',
     );
     expect(fromUnpaid.crossedFareGate).toBe(true);
+    expect(fromUnpaid.route.crossedFareGate).toBe(true);
     expect(fromUnpaid.edgeModes).toContain('fare-gate');
     expect(fromUnpaid.route.steps[0]).toContain('fare gates');
+    expect(fromUnpaid.route.steps[0]).toContain('. Follow the green path');
 
     const fromUnpaidMr = computeGraphRoute(
       districtCourtGraph,

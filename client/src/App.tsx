@@ -7,6 +7,7 @@ import { useNavigation } from './hooks/useNavigation';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import {
   destinationsFor,
+  floorPlainNameFor,
   labelFor,
   landmarkLabel,
   landmarkLine,
@@ -34,8 +35,15 @@ function App() {
   const destinations = destinationsFor(nav.station);
   const landmarks = landmarksFor(nav.station);
   const floors = levelsFor(nav.station);
+  const pickFloorName = floorPlainNameFor(nav.station, nav.pickFloor, nav.language);
   const routeFloorCount = new Set(nav.mapSteps.map((step) => step.level)).size;
   const lowConfidence = typeof nav.route?.confidence === 'number' && nav.route.confidence < 0.4;
+  const aiFallbackMessage =
+    nav.aiFallbackReason === 'timeout'
+      ? s.aiTimeoutNotice
+      : nav.aiFallbackReason === 'ai-error'
+        ? s.aiUnavailableNotice
+        : null;
 
   return (
     <main className="min-h-screen bg-surface text-ink">
@@ -138,7 +146,7 @@ function App() {
               <h2 className="text-lg font-semibold text-ink">{s.inFront}</h2>
               <p className="mt-1 text-sm text-slate-600">{s.inFrontHint}</p>
               <div
-                className="mt-3 flex gap-2 overflow-x-auto"
+                className="mt-3 flex gap-2 overflow-x-auto pb-1"
                 role="group"
                 aria-label={s.chooseFloor}
               >
@@ -148,7 +156,7 @@ function App() {
                     type="button"
                     onClick={() => nav.setPickFloor(floor)}
                     aria-pressed={nav.pickFloor === floor}
-                    className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand ${
+                    className={`min-h-[42px] min-w-[44px] shrink-0 rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand ${
                       nav.pickFloor === floor ? 'bg-brand text-white' : 'bg-surface text-ink'
                     }`}
                   >
@@ -156,6 +164,9 @@ function App() {
                   </button>
                 ))}
               </div>
+              <p className="mt-1.5 text-xs font-medium text-slate-500">
+                {s.floorLabel.replace('{level}', nav.pickFloor)} • {pickFloorName}
+              </p>
               {(
                 [
                   ['gate', s.catGate],
@@ -263,8 +274,22 @@ function App() {
                     <span className="rounded-full bg-brand/10 px-2.5 py-1 text-brand">
                       {nav.liftFirst ? s.liftModeBadge : s.standardModeBadge}
                     </span>
+                    {nav.route.crossedFareGate && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-900">
+                        {s.fareGateBadge}
+                      </span>
+                    )}
                   </div>
                 </section>
+
+                {aiFallbackMessage && (
+                  <p
+                    role="status"
+                    className="rounded-xl border border-slate-300 bg-surface px-4 py-2.5 text-sm font-medium text-slate-700"
+                  >
+                    {aiFallbackMessage}
+                  </p>
+                )}
 
                 {lowConfidence && (
                   <p
@@ -351,12 +376,27 @@ function App() {
                 </section>
               </ErrorBoundary>
             ) : (
-              <div className="hidden rounded-2xl border border-dashed border-edge bg-card/60 p-8 text-center lg:block">
-                <p className="text-lg font-bold text-brand">
-                  {labelFor(nav.station, nav.language, nav.station)}
+              <ErrorBoundary>
+                <p className="rounded-xl border border-edge bg-card px-4 py-3 text-sm font-medium text-slate-600 shadow-sm">
+                  {s.exploreStationHint}
                 </p>
-                <p className="mt-2 text-sm text-slate-600">{s.inFrontHint}</p>
-              </div>
+                <MapViewer
+                  language={nav.language}
+                  station={nav.station}
+                  routeId=""
+                  step={null}
+                  mapSteps={[]}
+                  activeStep={0}
+                  totalSteps={1}
+                  level={nav.selectedLevel}
+                  liftFirst={nav.liftFirst}
+                  hasRoute={false}
+                  initialViewMode="2d"
+                  onLevelChange={nav.setSelectedLevel}
+                  onSelectLandmark={nav.pickLocation}
+                  onNext={nav.nextStep}
+                />
+              </ErrorBoundary>
             )}
           </div>
         </div>
@@ -366,6 +406,7 @@ function App() {
         language={nav.language}
         open={cameraOpen}
         busy={nav.busy}
+        online={online}
         onClose={() => setCameraOpen(false)}
         onCapture={(base64) => {
           setCameraOpen(false);

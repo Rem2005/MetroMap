@@ -12,6 +12,7 @@ import {
   requestRoute,
   saveRouteState,
   stationsList,
+  type FallbackReason,
   type Language,
   type MapStep,
   type NavigationResponse,
@@ -55,6 +56,7 @@ export function useNavigation() {
     initialSaved?.route.detectedLevel ?? defaultLandmarkObj.level,
   );
   const [source, setSource] = useState<RouteSource>(initialSaved ? 'saved' : 'offline');
+  const [aiFallbackReason, setAiFallbackReason] = useState<FallbackReason | null>(null);
   const [busy, setBusy] = useState(false);
   const requestId = useRef(0);
 
@@ -63,12 +65,14 @@ export function useNavigation() {
     from: RouteSource,
     steps: MapStep[],
     dest = destination,
+    fallbackReason: FallbackReason | null = null,
   ) => {
     setRoute(result);
     setRouteDestination(dest);
     setActiveStep(0);
     setSelectedLevel(steps[0]?.level ?? result.detectedLevel ?? levelsFor(station)[0] ?? 'G');
     setSource(from);
+    setAiFallbackReason(fallbackReason);
     setMapSteps(steps);
   };
 
@@ -94,6 +98,7 @@ export function useNavigation() {
     setActiveStep(0);
     setSelectedLevel(nextLm.level);
     setSource('offline');
+    setAiFallbackReason(null);
     setMapSteps(mapStepsFor(nextLm.id, nextDest, liftFirst, nextStation));
   };
 
@@ -138,15 +143,19 @@ export function useNavigation() {
 
     const nextSteps =
       result.route.mapSteps ?? mapStepsFor(resolvedLandmarkId, destination, lift, targetStation);
-    applyRoute(result.route, result.source, nextSteps, destination);
+    const showAiFallback =
+      result.fallbackReason === 'ai-error' || result.fallbackReason === 'timeout'
+        ? result.fallbackReason
+        : null;
+    applyRoute(result.route, result.source, nextSteps, destination, showAiFallback);
   };
 
-  const refreshRouteLocally = (lift: boolean, lang: Language) => {
-    const result = localNavigate(landmarkId, destination, lift, lang, station);
+  const refreshRouteLocally = (dest: string, lift: boolean, lang: Language) => {
+    const result = localNavigate(landmarkId, dest, lift, lang, station);
     saveRouteState({
       station,
       route: result,
-      destination,
+      destination: dest,
       landmarkId,
       liftFirst: lift,
       language: lang,
@@ -154,15 +163,32 @@ export function useNavigation() {
     applyRoute(
       result,
       'offline',
-      result.mapSteps ?? mapStepsFor(landmarkId, destination, lift, station),
+      result.mapSteps ?? mapStepsFor(landmarkId, dest, lift, station),
+      dest,
+      null,
     );
+  };
+
+  const selectDestination = (nextDest: string) => {
+    setDestination(nextDest);
+    if (!route) {
+      setRouteDestination(nextDest);
+      setMapSteps(mapStepsFor(landmarkId, nextDest, liftFirst, station));
+      return;
+    }
+    ++requestId.current;
+    setBusy(false);
+    refreshRouteLocally(nextDest, liftFirst, language);
   };
 
   const toggleLiftFirst = () => {
     const next = !liftFirst;
     setLiftFirst(next);
-    if (!route) return;
-    refreshRouteLocally(next, language);
+    if (!route) {
+      setMapSteps(mapStepsFor(landmarkId, destination, next, station));
+      return;
+    }
+    refreshRouteLocally(destination, next, language);
     if (navigator.onLine) {
       const location = landmarkLabel(landmarkId, language, station);
       void runNavigation(
@@ -176,7 +202,7 @@ export function useNavigation() {
   const changeLanguage = (next: Language) => {
     setLanguage(next);
     if (!route) return;
-    refreshRouteLocally(liftFirst, next);
+    refreshRouteLocally(destination, liftFirst, next);
     if (navigator.onLine) {
       const location = landmarkLabel(landmarkId, next, station);
       void runNavigation(
@@ -205,6 +231,8 @@ export function useNavigation() {
       result,
       'offline',
       result.mapSteps ?? mapStepsFor(id, destination, liftFirst, station),
+      destination,
+      null,
     );
   };
 
@@ -230,7 +258,8 @@ export function useNavigation() {
     setStation: selectStation,
     selectStation,
     destination,
-    setDestination,
+    setDestination: selectDestination,
+    selectDestination,
     liftFirst,
     language,
     landmarkId,
@@ -246,6 +275,7 @@ export function useNavigation() {
     selectedLevel,
     setSelectedLevel,
     source,
+    aiFallbackReason,
     busy,
     runNavigation,
     toggleLiftFirst,

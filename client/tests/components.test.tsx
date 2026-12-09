@@ -34,6 +34,20 @@ describe('CameraModal accessibility and Escape handling', () => {
     expect(document.activeElement).toBe(trigger);
     trigger.remove();
   });
+
+  it('shows offline warning inside CameraModal when offline', () => {
+    render(
+      <CameraModal
+        language="en"
+        open={true}
+        busy={false}
+        online={false}
+        onClose={vi.fn()}
+        onCapture={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/You appear offline/i)).toBeTruthy();
+  });
 });
 
 describe('VoiceButton resource & listener cleanup', () => {

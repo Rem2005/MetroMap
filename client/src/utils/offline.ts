@@ -209,6 +209,16 @@ export function floorSvgAssetFor(stationId: string, level: string): string {
   return floor?.svgAsset ?? `/maps/${stationId}-${level.toLowerCase()}.svg`;
 }
 
+export function floorPlainNameFor(
+  stationId: string,
+  level: string,
+  language: Language = 'en',
+): string {
+  const graph = resolveGraph(stationId);
+  const floor = graph.floors.find((f) => f.level === level);
+  return floor?.plainName[language] ?? level;
+}
+
 export function localNavigate(
   landmarkId: string,
   destination: string,
@@ -240,9 +250,12 @@ export interface NavigatePayload {
   landmarkId?: string;
 }
 
+export type FallbackReason = 'offline' | 'ai-error' | 'timeout';
+
 export interface RouteResult {
   route: NavigationResponse;
   source: 'ai' | 'offline';
+  fallbackReason?: FallbackReason;
 }
 
 function resolveLandmarkFromResponse(
@@ -268,7 +281,11 @@ export async function requestRoute(
   const stationId =
     payload.stationId && hasStation(payload.stationId) ? payload.stationId : 'district-court';
 
-  const persistAndReturn = (route: NavigationResponse, source: 'ai' | 'offline'): RouteResult => {
+  const persistAndReturn = (
+    route: NavigationResponse,
+    source: 'ai' | 'offline',
+    fallbackReason?: FallbackReason,
+  ): RouteResult => {
     saveRouteState({
       station: stationId,
       route,
@@ -277,10 +294,10 @@ export async function requestRoute(
       liftFirst: payload.liftFirst,
       language: payload.language,
     });
-    return { route, source };
+    return { route, source, ...(fallbackReason ? { fallbackReason } : {}) };
   };
 
-  const fallback = (): RouteResult =>
+  const fallback = (reason: FallbackReason): RouteResult =>
     persistAndReturn(
       localNavigate(
         landmarkId,
@@ -290,10 +307,11 @@ export async function requestRoute(
         stationId,
       ),
       'offline',
+      reason,
     );
 
   if (!navigator.onLine) {
-    return fallback();
+    return fallback('offline');
   }
 
   const controller = new AbortController();
@@ -338,8 +356,9 @@ export async function requestRoute(
       feederTip: aiRoute.feederTip ?? localComputed.route.feederTip,
     };
     return persistAndReturn(route, 'ai');
-  } catch {
-    return fallback();
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.name === 'AbortError';
+    return fallback(isTimeout ? 'timeout' : 'ai-error');
   } finally {
     clearTimeout(timer);
   }

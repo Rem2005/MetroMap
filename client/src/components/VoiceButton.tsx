@@ -136,7 +136,7 @@ export default function VoiceButton({ language, text, disabled, onTranscript }: 
         onClick={listen}
         disabled={!RecognitionClass || disabled}
         title={RecognitionClass ? undefined : s.voiceUnsupported}
-        className="rounded-xl border border-edge bg-card px-4 py-3 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-40"
+        className="min-h-[44px] rounded-xl border border-edge bg-card px-4 py-3 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-40"
       >
         {listening ? s.listening : s.speak}
       </button>
@@ -144,10 +144,13 @@ export default function VoiceButton({ language, text, disabled, onTranscript }: 
         type="button"
         onClick={speak}
         disabled={!text}
-        className="rounded-xl border border-edge bg-card px-4 py-3 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-40"
+        className="min-h-[44px] rounded-xl border border-edge bg-card px-4 py-3 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-40"
       >
         {s.readAloud}
       </button>
+      {!RecognitionClass && (
+        <p className="col-span-2 text-xs text-slate-500">{s.voiceUnsupported}</p>
+      )}
     </div>
   );
 }

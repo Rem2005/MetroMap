@@ -319,4 +319,36 @@ describe('MetroMap App integration', () => {
       expect(screen.getByRole('button', { name: 'मागील' })).toBeTruthy();
     });
   }, 15_000);
+
+  it('immediately recalculates active route on destination change and surfaces online AI fallback reason + fare gate badge', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input).endsWith('.svg')) {
+          return new Response('<svg viewBox="0 0 1241 795"></svg>', { status: 200 });
+        }
+        return new Response(JSON.stringify({ error: 'GEMINI_API_KEY is not configured' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show Way!' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Route to Swargate')).toBeTruthy();
+    });
+
+    // Surfaces honest AI unavailability notice and fare-gate badge
+    expect(screen.getByText(/Photo\/voice AI is unavailable right now/i)).toBeTruthy();
+    expect(screen.getByText('Fare gate scan')).toBeTruthy();
+
+    // Changing destination immediately recalculates active route without pressing Show Way again
+    fireEvent.change(screen.getByLabelText('Where to go'), { target: { value: 'vanaz' } });
+    await waitFor(() => {
+      expect(screen.getByText('Route to Vanaz')).toBeTruthy();
+    });
+  }, 15_000);
 });

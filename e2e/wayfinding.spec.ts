@@ -152,9 +152,14 @@ test.describe('MetroMap Production E2E Verification', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
+    // Station map explorer is immediately visible before generating a route
+    await expect(page.getByText(/Floor map — G/)).toBeVisible();
+
     // Default Entry / Exit Gate (unpaid) -> Swargate (paid) crosses East Fare Gates
     await page.getByRole('button', { name: 'Show Way!' }).click();
     await expect(page.getByRole('region', { name: 'Route summary' })).toBeVisible();
+    await expect(page.getByText('Fare gate scan')).toBeVisible();
+    await expect(page.getByText(/Photo\/voice AI is unavailable right now/i)).toBeVisible();
     await expect(
       page.getByText(/scan your ticket or QR code at the fare gates/i).first(),
     ).toBeVisible();
@@ -165,6 +170,16 @@ test.describe('MetroMap Production E2E Verification', () => {
     expect(stationBox).not.toBeNull();
     expect(summaryBox).not.toBeNull();
     expect(summaryBox!.x).toBeGreaterThan(stationBox!.x + stationBox!.width - 20);
+
+    // Changing destination dropdown updates active route immediately
+    await page.getByLabel('Where to go').selectOption('vanaz');
+    await expect(page.getByRole('heading', { name: 'Route to Vanaz' })).toBeVisible();
+
+    // Touch-target audit: zoom controls and floor tabs are >= 40px tall
+    const zoomInBox = await page.getByRole('button', { name: 'Zoom in' }).boundingBox();
+    const tabL2Box = await page.getByRole('tab', { name: 'L2' }).boundingBox();
+    expect(zoomInBox!.height).toBeGreaterThanOrEqual(40);
+    expect(tabL2Box!.height).toBeGreaterThanOrEqual(44);
 
     // Next / Previous navigation synchronization
     await page.getByRole('button', { name: 'Next Step' }).click();

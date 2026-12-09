@@ -88,7 +88,9 @@ function formatFloorTransitionStep(
     : `On ${floorName}, `;
   const walkPart = walkedOnFloor ? 'follow the green path' : '';
   const midPart = [walkPart, gateText].filter(Boolean).join(', ');
-  const joiner = midPart ? `${midPart} and ` : '';
+  const formattedMid =
+    isStart && midPart ? midPart.charAt(0).toUpperCase() + midPart.slice(1) : midPart;
+  const joiner = formattedMid ? `${formattedMid} and ` : '';
   return `${prefix}${joiner}take the ${modeLabel} ${dir} 1 floor to ${nextFloorName}.`;
 }
 
@@ -373,6 +375,8 @@ export function computeGraphRoute(
     }
   }
 
+  const crossedFareGate = path.edges.some((edge) => edge.mode === 'fare-gate');
+
   return {
     route: {
       detectedStation: graph.station.id,
@@ -380,6 +384,7 @@ export function computeGraphRoute(
       detectedLandmarkId: landmark.id,
       plainLanguageLocation,
       routeId,
+      crossedFareGate,
       steps,
       mapSteps,
       warning: destination.warning?.[language] ?? null,
@@ -387,7 +392,7 @@ export function computeGraphRoute(
     },
     mapSteps,
     edgeModes: path.edges.map((edge) => edge.mode),
-    crossedFareGate: path.edges.some((edge) => edge.mode === 'fare-gate'),
+    crossedFareGate,
     totalCost: path.totalCost,
     startLandmark: landmark,
     destination,

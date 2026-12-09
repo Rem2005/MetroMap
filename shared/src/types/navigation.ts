@@ -118,6 +118,7 @@ export interface NavigationResponse {
   confidence?: number;
   plainLanguageLocation: string;
   routeId: string;
+  crossedFareGate?: boolean;
   steps: string[];
   mapSteps?: MapStep[];
   warning: string | null;

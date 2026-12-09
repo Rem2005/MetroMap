@@ -664,7 +664,7 @@ export default function IsometricStation3D({
             <button
               type="button"
               onClick={() => setIsolateFloor((v) => !v)}
-              className="rounded-lg border border-edge bg-white/90 px-2.5 py-1 text-xs font-bold text-ink shadow-sm backdrop-blur-sm hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
+              className="min-h-[36px] rounded-lg border border-edge bg-white/90 px-2.5 py-1.5 text-xs font-bold text-ink shadow-sm backdrop-blur-sm hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
             >
               {isolateFloor ? s.allLevels : s.thisFloor}
             </button>
@@ -674,7 +674,7 @@ export default function IsometricStation3D({
             onClick={() => setExpanded((v) => !v)}
             title={expanded ? s.collapse3d : s.expand3d}
             aria-label={expanded ? s.collapse3d : s.expand3d}
-            className="rounded-lg border border-edge bg-white/90 px-2 py-1 text-xs font-bold text-ink shadow-sm backdrop-blur-sm hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
+            className="min-h-[36px] min-w-[36px] rounded-lg border border-edge bg-white/90 px-2.5 py-1.5 text-xs font-bold text-ink shadow-sm backdrop-blur-sm hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand"
           >
             {expanded ? '✕' : '⛶'}
           </button>
@@ -685,7 +685,7 @@ export default function IsometricStation3D({
             type="button"
             onClick={() => rotateBy(Math.PI / 4)}
             aria-label="Rotate left"
-            className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
+            className="min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
           >
             ↺
           </button>
@@ -693,7 +693,7 @@ export default function IsometricStation3D({
             type="button"
             onClick={() => rotateBy(-Math.PI / 4)}
             aria-label="Rotate right"
-            className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
+            className="min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
           >
             ↻
           </button>
@@ -701,7 +701,7 @@ export default function IsometricStation3D({
             type="button"
             onClick={() => zoomBy(1.18)}
             aria-label="Zoom in"
-            className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
+            className="min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
           >
             +
           </button>
@@ -709,14 +709,14 @@ export default function IsometricStation3D({
             type="button"
             onClick={() => zoomBy(0.84)}
             aria-label="Zoom out"
-            className="rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
+            className="min-h-[36px] min-w-[36px] rounded-lg px-2 py-1 text-xs font-bold text-ink hover:bg-slate-100"
           >
             −
           </button>
           <button
             type="button"
             onClick={resetCamera}
-            className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-brand hover:bg-brand/10"
+            className="min-h-[36px] rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-brand hover:bg-brand/10"
           >
             {s.resetView}
           </button>

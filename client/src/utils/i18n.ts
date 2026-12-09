@@ -75,6 +75,12 @@ export interface Strings {
   prevStep: string;
   activeInstruction: string;
   preparingPhoto: string;
+  fareGateBadge: string;
+  aiUnavailableNotice: string;
+  aiTimeoutNotice: string;
+  cameraOfflineHint: string;
+  mapLoadError: string;
+  exploreStationHint: string;
 }
 
 const en: Strings = {
@@ -153,6 +159,16 @@ const en: Strings = {
   prevStep: 'Previous',
   activeInstruction: 'Current step',
   preparingPhoto: 'Compressing photo…',
+  fareGateBadge: 'Fare gate scan',
+  aiUnavailableNotice:
+    'Photo/voice AI is unavailable right now — showing offline map route from your selected landmark.',
+  aiTimeoutNotice:
+    'Photo/voice AI took too long to respond — showing offline map route from your selected landmark.',
+  cameraOfflineHint:
+    'You appear offline. Photo recognition needs signal; tap your landmark below for instant offline directions.',
+  mapLoadError: 'Could not load this floor map right now.',
+  exploreStationHint:
+    'Explore station floors below or pick what is in front of you for turn-by-turn directions.',
 };
 
 const mr: Strings = {
@@ -231,6 +247,13 @@ const mr: Strings = {
   prevStep: 'मागील',
   activeInstruction: 'सध्याची पायरी',
   preparingPhoto: 'फोटो तयार करत आहोत…',
+  fareGateBadge: 'तिकीट / QR गेट',
+  aiUnavailableNotice: 'फोटो/आवाज AI सध्या उपलब्ध नाही — निवडलेल्या ठिकाणापासून ऑफलाइन मार्ग दाखवत आहोत.',
+  aiTimeoutNotice: 'AI प्रतिसादाला वेळ लागला — निवडलेल्या ठिकाणापासून ऑफलाइन मार्ग दाखवत आहोत.',
+  cameraOfflineHint:
+    'तुम्ही ऑफलाइन आहात. फोटो ओळखीसाठी इंटरनेट लागते; त्वरित ऑफलाइन मार्गासाठी खाली तुमचे ठिकाण निवडा.',
+  mapLoadError: 'सध्या या मजल्याचा नकाशा लोड होऊ शकला नाही.',
+  exploreStationHint: 'खाली मजल्यांचा नकाशा पहा किंवा मार्गदर्शनासाठी तुमच्यासमोरील खूण निवडा.',
 };
 
 const hi: Strings = {
@@ -309,6 +332,13 @@ const hi: Strings = {
   prevStep: 'पिछला',
   activeInstruction: 'वर्तमान चरण',
   preparingPhoto: 'फ़ोटो तैयार कर रहे हैं…',
+  fareGateBadge: 'टिकट / QR गेट',
+  aiUnavailableNotice: 'फ़ोटो/आवाज़ AI अभी उपलब्ध नहीं है — चयनित स्थान से ऑफ़लाइन मार्ग दिखाया जा रहा है।',
+  aiTimeoutNotice: 'AI से जवाब आने में देरी हुई — चयनित स्थान से ऑफ़लाइन मार्ग दिखाया जा रहा है।',
+  cameraOfflineHint:
+    'आप ऑफ़लाइन हैं। फ़ोटो पहचान के लिए इंटरनेट चाहिए; तुरंत ऑफ़लाइन मार्ग के लिए नीचे अपना स्थान चुनें।',
+  mapLoadError: 'अभी इस मंज़िल का नक्शा लोड नहीं हो सका।',
+  exploreStationHint: 'नीचे मंज़िल का नक्शा देखें या दिशा-निर्देश के लिए अपने सामने का स्थान चुनें।',
 };
 
 const dictionaries: Record<Language, Strings> = { en, mr, hi };

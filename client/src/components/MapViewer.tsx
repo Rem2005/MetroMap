@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getStationScene3D } from '../data/stationModels3d';
-import { floorSvgAssetFor, levelsFor, type Language, type MapStep } from '../utils/offline';
+import {
+  floorPlainNameFor,
+  floorSvgAssetFor,
+  levelsFor,
+  type Language,
+  type MapStep,
+} from '../utils/offline';
 import { strings } from '../utils/i18n';
 import ErrorBoundary from './ErrorBoundary';
 import IsometricStation3D from './IsometricStation3D';
@@ -45,9 +51,10 @@ export default function MapViewer({
   onNext,
 }: Props) {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>(initialViewMode);
-  const [svgEntry, setSvgEntry] = useState<{ url: string; markup: string }>({
+  const [svgEntry, setSvgEntry] = useState<{ url: string; markup: string; error: boolean }>({
     url: '',
     markup: '',
+    error: false,
   });
   const [viewBox, setViewBox] = useState({ width: 4, height: 3 });
   const [zoom, setZoom] = useState(1);
@@ -58,20 +65,31 @@ export default function MapViewer({
   const s = strings(language);
   const url = floorSvgAssetFor(station, level);
   const svg = svgEntry.url === url ? svgEntry.markup : '';
+  const svgError = svgEntry.url === url && svgEntry.error;
+  const routeLevels = useMemo(
+    () => new Set((hasRoute ? mapSteps : []).map((ms) => ms.level)),
+    [hasRoute, mapSteps],
+  );
+  const floorSubtitle = floorPlainNameFor(station, level, language);
 
   useEffect(() => {
     if (effectiveViewMode !== '2d') return;
     let mounted = true;
     fetch(url)
-      .then((response) => response.text())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        return response.text();
+      })
       .then((text) => {
         if (!mounted) return;
         const match = text.match(/viewBox="\s*[-\d.]+\s+[-\d.]+\s+([\d.]+)\s+([\d.]+)\s*"/);
         if (match) setViewBox({ width: Number(match[1]), height: Number(match[2]) });
-        setSvgEntry({ url, markup: text });
+        setSvgEntry({ url, markup: text, error: false });
       })
       .catch(() => {
-        if (mounted) setSvgEntry({ url, markup: '' });
+        if (mounted) setSvgEntry({ url, markup: '', error: true });
       });
     return () => {
       mounted = false;
@@ -130,6 +148,7 @@ export default function MapViewer({
           <h2 className="text-lg font-bold text-brand">
             {effectiveViewMode === '3d' ? s.view3d : s.floorMap} — {level}
           </h2>
+          <p className="text-xs font-medium text-slate-600">{floorSubtitle}</p>
           {hasRoute && (
             <span className="text-xs font-semibold text-slate-500">
               {s.stepCounter
@@ -149,7 +168,7 @@ export default function MapViewer({
               type="button"
               onClick={() => setViewMode('2d')}
               aria-pressed={effectiveViewMode === '2d'}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
+              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
                 effectiveViewMode === '2d'
                   ? 'bg-brand text-white shadow-sm'
                   : 'text-slate-600 hover:text-ink'
@@ -161,7 +180,7 @@ export default function MapViewer({
               type="button"
               onClick={() => setViewMode('3d')}
               aria-pressed={effectiveViewMode === '3d'}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
+              className={`min-h-[40px] rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-brand ${
                 effectiveViewMode === '3d'
                   ? 'bg-brand text-white shadow-sm'
                   : 'text-slate-600 hover:text-ink'
@@ -173,21 +192,38 @@ export default function MapViewer({
         )}
       </div>
 
-      <div role="tablist" aria-label={s.chooseFloor} className="mt-3 flex gap-2 overflow-x-auto">
-        {levelsFor(station).map((floor) => (
-          <button
-            key={floor}
-            type="button"
-            role="tab"
-            aria-selected={floor === level}
-            onClick={() => onLevelChange(floor)}
-            className={`shrink-0 rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand ${
-              floor === level ? 'bg-brand text-white' : 'bg-surface text-ink'
-            }`}
-          >
-            {floor}
-          </button>
-        ))}
+      <div
+        role="tablist"
+        aria-label={s.chooseFloor}
+        className="mt-3 flex gap-2 overflow-x-auto pb-1"
+      >
+        {levelsFor(station).map((floor) => {
+          const onRoute = routeLevels.has(floor);
+          return (
+            <button
+              key={floor}
+              type="button"
+              role="tab"
+              aria-selected={floor === level}
+              onClick={() => onLevelChange(floor)}
+              className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-brand ${
+                floor === level
+                  ? 'bg-brand text-white'
+                  : onRoute
+                    ? 'border border-route/50 bg-route/10 text-ink'
+                    : 'bg-surface text-ink'
+              }`}
+            >
+              <span>{floor}</span>
+              {onRoute && (
+                <span
+                  aria-hidden="true"
+                  className={`ml-1.5 h-2 w-2 rounded-full ${floor === level ? 'bg-white' : 'bg-route'}`}
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {effectiveViewMode === '3d' ? (
@@ -219,7 +255,7 @@ export default function MapViewer({
               onClick={() => setZoom((z) => Math.max(1, z - 0.5))}
               disabled={zoom <= 1}
               aria-label="Zoom out"
-              className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40"
+              className="min-h-[40px] min-w-[40px] rounded-lg border border-edge bg-surface px-3 py-1.5 text-sm font-bold text-ink disabled:opacity-40"
             >
               −
             </button>
@@ -231,7 +267,7 @@ export default function MapViewer({
               onClick={() => setZoom((z) => Math.min(3, z + 0.5))}
               disabled={zoom >= 3}
               aria-label="Zoom in"
-              className="rounded-lg border border-edge bg-surface px-3 py-1 text-sm font-bold text-ink disabled:opacity-40"
+              className="min-h-[40px] min-w-[40px] rounded-lg border border-edge bg-surface px-3 py-1.5 text-sm font-bold text-ink disabled:opacity-40"
             >
               +
             </button>
@@ -239,7 +275,7 @@ export default function MapViewer({
               type="button"
               onClick={() => setZoom(1)}
               disabled={zoom === 1}
-              className="rounded-lg border border-edge bg-surface px-3 py-1 text-xs font-bold text-ink disabled:opacity-40"
+              className="min-h-[40px] rounded-lg border border-edge bg-surface px-3 py-1.5 text-xs font-bold text-ink disabled:opacity-40"
             >
               {s.resetView}
             </button>
@@ -250,29 +286,38 @@ export default function MapViewer({
             className="relative mt-3 w-full overflow-auto rounded-xl border border-edge bg-surface"
             style={{ aspectRatio: aspect }}
           >
-            <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: aspect }}>
+            {svgError ? (
               <div
-                ref={mapRef}
-                className="floor-map absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
-                dangerouslySetInnerHTML={{ __html: svg }}
-              />
-              {showPin && step && (
+                role="alert"
+                className="flex h-full min-h-[160px] items-center justify-center p-4 text-center text-sm font-semibold text-slate-600"
+              >
+                {s.mapLoadError}
+              </div>
+            ) : (
+              <div className="relative" style={{ width: `${zoom * 100}%`, aspectRatio: aspect }}>
                 <div
-                  className="absolute -translate-x-1/2 -translate-y-full"
-                  style={{
-                    left: `${(step.pin[0] / viewBox.width) * 100}%`,
-                    top: `${(step.pin[1] / viewBox.height) * 100}%`,
-                  }}
-                >
-                  <div className="flex flex-col items-center">
-                    <span className="whitespace-nowrap rounded-full bg-route px-2 py-0.5 text-xs font-extrabold text-white shadow-lg">
-                      {s.youAreHere}
-                    </span>
-                    <span className="h-4 w-4 animate-pulse rounded-full border-2 border-white bg-route shadow-[0_0_12px_#10B981]" />
+                  ref={mapRef}
+                  className="floor-map absolute inset-0 [&>svg]:h-full [&>svg]:w-full"
+                  dangerouslySetInnerHTML={{ __html: svg }}
+                />
+                {showPin && step && (
+                  <div
+                    className="absolute -translate-x-1/2 -translate-y-full"
+                    style={{
+                      left: `${(step.pin[0] / viewBox.width) * 100}%`,
+                      top: `${(step.pin[1] / viewBox.height) * 100}%`,
+                    }}
+                  >
+                    <div className="flex flex-col items-center">
+                      <span className="whitespace-nowrap rounded-full bg-route px-2 py-0.5 text-xs font-extrabold text-white shadow-lg">
+                        {s.youAreHere}
+                      </span>
+                      <span className="h-4 w-4 animate-pulse rounded-full border-2 border-white bg-route shadow-[0_0_12px_#10B981]" />
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </div>
 
           <details className="mt-3 rounded-xl border border-edge bg-surface p-3">

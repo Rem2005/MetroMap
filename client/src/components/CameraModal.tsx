@@ -7,11 +7,19 @@ interface Props {
   language: Language;
   open: boolean;
   busy: boolean;
+  online?: boolean;
   onClose: () => void;
   onCapture: (base64: string) => void;
 }
 
-export default function CameraModal({ language, open, busy, onClose, onCapture }: Props) {
+export default function CameraModal({
+  language,
+  open,
+  busy,
+  online = true,
+  onClose,
+  onCapture,
+}: Props) {
   const [error, setError] = useState('');
   const [compressing, setCompressing] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -59,6 +67,7 @@ export default function CameraModal({ language, open, busy, onClose, onCapture }
 
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    event.target.value = '';
     if (!file) return;
     setError('');
     setCompressing(true);
@@ -103,6 +112,14 @@ export default function CameraModal({ language, open, busy, onClose, onCapture }
           {s.snapTitle}
         </h2>
         <p className="mt-2 text-sm text-slate-600">{s.snapHint}</p>
+        {!online && (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900"
+          >
+            {s.cameraOfflineHint}
+          </p>
+        )}
         <label
           className={`mt-5 block rounded-xl bg-brand px-5 py-4 text-center text-base font-extrabold text-white focus-within:ring-4 focus-within:ring-brand/30 ${
             disabled ? 'cursor-wait opacity-70' : 'cursor-pointer'
