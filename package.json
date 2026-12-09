@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npx --workspace=shared tsc --noEmit && npx --workspace=client tsc --noEmit && npx --workspace=server tsc --noEmit",
+    "typecheck": "npm run build --workspace shared && npx --workspace=client tsc --noEmit && npx --workspace=server tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "build": "npm run build --workspace shared && npm run build --workspace client && npm run build --workspace server",
